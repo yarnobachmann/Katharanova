@@ -11,10 +11,12 @@ const cleanPhoneInput = (event: React.FormEvent<HTMLInputElement>) => {
 
 export function ContactForm({
   intro,
-  availabilityText
+  availabilityText,
+  contactReasons
 }: {
   intro?: string
   availabilityText?: string
+  contactReasons: string[]
 }) {
   const [sent, setSent] = useState(false)
   const [error, setError] = useState('')
@@ -89,12 +91,7 @@ export function ContactForm({
           <span className="select-wrap">
             <select name="redenVoorContact" defaultValue="">
               <option value="" disabled>Maak een keuze...</option>
-              <option>Weet ik nog niet</option>
-              <option>Transheling</option>
-              <option>Opstelling</option>
-              <option>Innerlijke werk</option>
-              <option>Workshop</option>
-              <option>Kennismakingsgesprek</option>
+              {contactReasons.map((reason) => <option key={reason} value={reason}>{reason}</option>)}
             </select>
             <ChevronDown size={18} />
           </span>

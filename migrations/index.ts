@@ -18,6 +18,7 @@ import * as migration_20260707_090000_improve_homepage_local_seo from './2026070
 import * as migration_20260707_100000_add_seo_landing_pages from './20260707_100000_add_seo_landing_pages';
 import * as migration_20260707_120000_remove_seo_landing_pages from './20260707_120000_remove_seo_landing_pages';
 import * as migration_20260730_120000_add_workshop_date_label from './20260730_120000_add_workshop_date_label';
+import * as migration_20261130_010000_contact_choices_location_drafts from './20261130_010000_contact_choices_location_drafts';
 
 export const migrations = [
   {
@@ -119,6 +120,11 @@ export const migrations = [
     up: migration_20260730_120000_add_workshop_date_label.up,
     down: migration_20260730_120000_add_workshop_date_label.down,
     name: '20260730_120000_add_workshop_date_label'
+  },
+  {
+    up: migration_20261130_010000_contact_choices_location_drafts.up,
+    down: migration_20261130_010000_contact_choices_location_drafts.down,
+    name: '20261130_010000_contact_choices_location_drafts'
   },
 ];
 

@@ -1,17 +1,10 @@
 import { NextResponse } from 'next/server'
 
+import { getContactPage } from '@/lib/cms'
+import { getContactReasons } from '@/lib/contact-reasons'
 import { contactRecipient, defaultFromAddress, defaultFromName, sendEmail } from '@/lib/email/smtp'
 
 export const runtime = 'nodejs'
-
-const contactReasons = new Set([
-  'Weet ik nog niet',
-  'Transheling',
-  'Opstelling',
-  'Innerlijke werk',
-  'Workshop',
-  'Kennismakingsgesprek'
-])
 
 const rateLimitWindowMs = 10 * 60 * 1000
 const rateLimitMax = 5
@@ -143,7 +136,7 @@ export async function POST(request: Request) {
     const name = limit(clean(data.naam), 120)
     const email = limit(clean(data.email).toLowerCase(), 180)
     const phone = limit(clean(data.telefoon), 20)
-    const contactReason = limit(clean(data.redenVoorContact || data.voorkeursbehandeling), 80)
+    const contactReason = clean(data.redenVoorContact || data.voorkeursbehandeling)
     const message = limit(clean(data.bericht), 2000)
     const website = clean(data.website)
     const company = clean(data.company)
@@ -173,8 +166,11 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Vul een geldig telefoonnummer in of laat dit veld leeg.' }, { status: 400 })
     }
 
-    if (contactReason && !contactReasons.has(contactReason)) {
-      return NextResponse.json({ error: 'Kies een geldige reden voor contact.' }, { status: 400 })
+    if (contactReason) {
+      const page = await getContactPage()
+      if (!getContactReasons(page.contactReasonChoices).includes(contactReason)) {
+        return NextResponse.json({ error: 'Kies een geldige reden voor contact.' }, { status: 400 })
+      }
     }
 
     if (isSuspiciousMessage(message) || isDuplicateSubmission(email, message)) {

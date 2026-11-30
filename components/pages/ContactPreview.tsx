@@ -7,6 +7,7 @@ import { usePayloadLivePreview } from '@/components/live-preview/usePayloadLiveP
 import { Card } from '@/components/ui/Card'
 import { ImageFrame } from '@/components/ui/ImageFrame'
 import { PageHero } from '@/components/ui/PageHero'
+import { getContactReasons } from '@/lib/contact-reasons'
 import { normalizeContactPage } from '@/lib/live-preview'
 
 export function ContactPreview({ page: initialPage }: { page: any }) {
@@ -22,7 +23,7 @@ export function ContactPreview({ page: initialPage }: { page: any }) {
       <section className="section">
         <div className="container grid-2 contact-layout">
           <Card tone="cream" className="contact-form-card">
-            <ContactForm intro={page.formIntro} availabilityText={page.availabilityText} />
+            <ContactForm intro={page.formIntro} availabilityText={page.availabilityText} contactReasons={getContactReasons(page.contactReasonChoices)} />
           </Card>
           <aside className="side-stack">
             <div className="contact-card-list">

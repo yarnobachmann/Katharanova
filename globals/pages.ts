@@ -1,6 +1,7 @@
 import type { GlobalConfig } from 'payload'
 
-import { admins } from '@/lib/payload/access'
+import { defaultContactReasonChoices, maxContactReasonLength, parseContactReasons } from '@/lib/contact-reasons'
+import { admins, publishedOrAdmin } from '@/lib/payload/access'
 import { ensureUniqueMediaValue } from '@/lib/payload/mediaUsage'
 import { previewForGlobal } from '@/lib/payload/preview'
 import { globalVersions } from '@/lib/payload/versions'
@@ -150,7 +151,8 @@ export const LocationPage: GlobalConfig = {
   slug: 'location-page',
   label: 'Locatie pagina',
   admin: { group: 'Pagina content', livePreview: {}, preview: previewForGlobal('location-page') },
-  access: publicEditable,
+  access: { ...publicEditable, read: publishedOrAdmin, readVersions: admins },
+  versions: globalVersions,
   hooks: uniqueGlobalImages('location-page', 'de locatie pagina', ['hero.image', 'carouselItems.image']),
   fields: [
     {
@@ -386,7 +388,22 @@ export const ContactPage: GlobalConfig = {
       label: 'Formulier',
       fields: [
         { name: 'formIntro', label: 'Formulier intro', type: 'textarea' },
-        { name: 'availabilityText', label: 'Beschikbaarheidstekst', type: 'text' }
+        { name: 'availabilityText', label: 'Beschikbaarheidstekst', type: 'text' },
+        {
+          name: 'contactReasonChoices',
+          label: 'Keuzes bij ‘Waarmee kan ik je helpen?’',
+          type: 'textarea',
+          defaultValue: defaultContactReasonChoices,
+          admin: { description: 'Zet elke keuze op een eigen regel, in de volgorde waarin bezoekers ze zien.' },
+          validate: (value) => {
+            const choices = parseContactReasons(value ?? '')
+            if (!choices.length) return 'Voeg minstens één keuze toe.'
+            if (choices.some((choice) => choice.length > maxContactReasonLength)) {
+              return `Gebruik maximaal ${maxContactReasonLength} tekens per keuze.`
+            }
+            return true
+          }
+        }
       ]
     },
     {

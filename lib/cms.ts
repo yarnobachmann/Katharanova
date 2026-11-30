@@ -387,9 +387,12 @@ export async function getFaqs(pageContext = 'tarieven'): Promise<FAQ[]> {
   }, faqs.filter((faq) => faq.pageContext === pageContext))
 }
 
-export async function getContactPage() {
+export async function getContactPage(): Promise<typeof contactPage & {
+  hero: { image?: string }
+  contactReasonChoices?: string | null
+}> {
   return withPayload(async (payload) => {
-    const data: any = await payload.findGlobal({ slug: 'contact-page' })
+    const data: any = await payload.findGlobal({ slug: 'contact-page', draft: false })
     return {
       ...contactPage,
       ...data,
