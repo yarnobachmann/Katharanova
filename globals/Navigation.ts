@@ -21,6 +21,7 @@ export const Navigation: GlobalConfig = {
       fields: [{ name: 'label', type: 'text', required: true }, { name: 'href', type: 'text', required: true }]
     },
     { name: 'ctaLabel', type: 'text', defaultValue: 'Plan een afspraak' },
-    { name: 'ctaHref', type: 'text', defaultValue: '/contact' }
+    { name: 'ctaHref', type: 'text', defaultValue: '/contact' },
+    { name: 'texts', type: 'json', admin: { hidden: true } }
   ]
 }

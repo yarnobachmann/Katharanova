@@ -3,6 +3,10 @@ import { withPayload } from '@payloadcms/next/withPayload'
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
+  // The site's own dashboard replaces the standard admin start page. Signing in still happens at /admin/login.
+  async redirects() {
+    return [{ source: '/admin', destination: '/bewerken', permanent: false }]
+  },
   images: {
     remotePatterns: [
       { protocol: 'https', hostname: 'images.unsplash.com' }

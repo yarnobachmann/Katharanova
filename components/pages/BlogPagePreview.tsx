@@ -1,7 +1,9 @@
 'use client'
 
+import { PageBlocks } from '@/components/blocks/PageBlocks'
 import { Sparkles } from 'lucide-react'
 
+import { T } from '@/components/editable/Editable'
 import { BlogCard } from '@/components/cards/BlogCard'
 import { usePayloadLivePreview } from '@/components/live-preview/usePayloadLivePreview'
 import { Button } from '@/components/ui/Button'
@@ -9,7 +11,7 @@ import { PageHero } from '@/components/ui/PageHero'
 import { normalizeSimplePage } from '@/lib/live-preview'
 import type { BlogPost } from '@/lib/types'
 
-export function BlogPagePreview({ page: initialPage, posts, selected }: { page: any; posts: BlogPost[]; selected: string }) {
+export function BlogPagePreview({ page: initialPage, posts, selected, slot }: { page: any; posts: BlogPost[]; selected: string; slot?: React.ReactNode }) {
   const page = usePayloadLivePreview({
     globalSlug: 'blog-page',
     initialData: initialPage,
@@ -34,15 +36,16 @@ export function BlogPagePreview({ page: initialPage, posts, selected }: { page: 
           <div className="grid-3">
             {filtered.map((post) => <BlogCard key={post.slug} post={post} />)}
           </div>
-          {!filtered.length && !showFeatured ? <p>Binnenkort meer over dit thema.</p> : null}
+          {!filtered.length && !showFeatured ? <p><T k="texts.empty" v={page.texts?.empty || 'Binnenkort meer over dit thema.'} /></p> : null}
         </div>
       </section>
+      {slot ?? <PageBlocks blocks={(page as any).layout} />}
       <section className="section workshop-preview">
         <div className="container-text" style={{ textAlign: 'center' }}>
           <Sparkles color="var(--accent-hover)" />
-          <h2>{page.cta.title}</h2>
-          <p className="lead">{page.cta.text}</p>
-          <Button href={page.cta.primaryHref} size="lg">{page.cta.primaryLabel}</Button>
+          <h2><T k="cta.title" v={page.cta.title} /></h2>
+          <p className="lead"><T k="cta.text" v={page.cta.text} /></p>
+          <Button href={page.cta.primaryHref} size="lg"><T k="cta.primaryLabel" v={page.cta.primaryLabel} /></Button>
         </div>
       </section>
     </main>

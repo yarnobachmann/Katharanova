@@ -1,5 +1,7 @@
 'use client'
 
+import { PageBlocks } from '@/components/blocks/PageBlocks'
+import { T } from '@/components/editable/Editable'
 import { FAQAccordion } from '@/components/FAQAccordion'
 import { PricingCard } from '@/components/cards/PricingCard'
 import { usePayloadLivePreview } from '@/components/live-preview/usePayloadLivePreview'
@@ -9,7 +11,7 @@ import { SectionHeading } from '@/components/ui/SectionHeading'
 import { normalizeSimplePage } from '@/lib/live-preview'
 import type { FAQ, PricingItem } from '@/lib/types'
 
-export function TarievenPreview({ page: initialPage, items, faqItems }: { page: any; items: PricingItem[]; faqItems: FAQ[] }) {
+export function TarievenPreview({ page: initialPage, items, faqItems, slot }: { page: any; items: PricingItem[]; faqItems: FAQ[]; slot?: React.ReactNode }) {
   const page = usePayloadLivePreview({
     globalSlug: 'tarieven-page',
     initialData: initialPage,
@@ -25,12 +27,13 @@ export function TarievenPreview({ page: initialPage, items, faqItems }: { page: 
             {items.map((item) => <PricingCard key={item.title} item={item} />)}
           </div>
           <div className="cards-space">
-            <SectionHeading eyebrow={page.faqEyebrow || 'Goed om te weten'} title={page.faqTitle} intro={page.faqIntro} divider />
+            <SectionHeading eyebrow={<T k="faqEyebrow" v={page.faqEyebrow || 'Goed om te weten'} />} title={<T k="faqTitle" v={page.faqTitle} />} intro={<T k="faqIntro" v={page.faqIntro} />} divider />
             <div className="container-text"><FAQAccordion items={faqItems} /></div>
           </div>
         </div>
       </section>
-      <CTASection {...page.cta} />
+      {slot ?? <PageBlocks blocks={(page as any).layout} />}
+      <CTASection {...page.cta} kicker={page.texts?.ctaKicker} />
     </main>
   )
 }

@@ -6,9 +6,9 @@ export function SectionHeading({
   tone = 'auto',
   divider = false
 }: {
-  eyebrow?: string
-  title: string
-  intro?: string
+  eyebrow?: React.ReactNode
+  title: React.ReactNode
+  intro?: React.ReactNode
   align?: 'left' | 'center'
   tone?: 'auto' | 'light'
   divider?: boolean

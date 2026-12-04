@@ -26,7 +26,8 @@ export function Reveal({
     const element = ref.current
     if (!element) return
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (reduce) {
+    // In the page editor everything is shown at once.
+    if (reduce || element.closest('[data-editing]')) {
       element.classList.add('is-visible')
       return
     }

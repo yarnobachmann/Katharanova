@@ -18,6 +18,7 @@ import { AboutPage, BlogPage, ContactPage, GalleryPage, Homepage, LocationPage, 
 import { Navigation } from '@/globals/Navigation'
 import { SiteSettings } from '@/globals/SiteSettings'
 import { smtpEmailAdapter } from '@/lib/email/smtp'
+import { withLayout } from '@/lib/payload/blocks'
 import { databaseUri, payloadSecret, serverUrl } from '@/lib/env'
 import { livePreview } from '@/lib/payload/preview'
 
@@ -30,6 +31,8 @@ export default buildConfig({
     user: 'users',
     theme: 'light',
     components: {
+      beforeLogin: [{ path: '@/components/payload/LoginWelcome', exportName: 'LoginWelcome' }],
+      beforeDashboard: [{ path: '@/components/payload/DashboardLink', exportName: 'DashboardLink' }],
       graphics: {
         Icon: {
           path: '@/components/payload/AdminIcon',
@@ -72,15 +75,15 @@ export default buildConfig({
       fields: []
     },
     Media,
-    Treatments,
-    Workshops,
+    withLayout(Treatments),
+    withLayout(Workshops),
     BlogCategories,
-    BlogPosts,
+    withLayout(BlogPosts),
     GalleryPhotos,
     PricingItems,
     FAQs
   ],
-  globals: [SiteSettings, Navigation, Homepage, GalleryPage, LocationPage, AboutPage, WorkshopsPage, BlogPage, TarievenPage, ContactPage, TermsPage, PrivacyPage],
+  globals: [SiteSettings, Navigation, ...[Homepage, GalleryPage, LocationPage, AboutPage, WorkshopsPage, BlogPage, TarievenPage, ContactPage, TermsPage, PrivacyPage].map(withLayout)],
   i18n: {
     supportedLanguages: { nl },
     fallbackLanguage: 'nl'
@@ -91,6 +94,8 @@ export default buildConfig({
   email: smtpEmailAdapter(),
   secret: payloadSecret,
   db: postgresAdapter({
+    // No blocks existed before, so page blocks live in one JSON column per page.
+    blocksAsJSON: true,
     pool: {
       connectionString: databaseUri
     }

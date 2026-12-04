@@ -110,6 +110,9 @@ const mergeHero = <T extends Record<string, any>>(fallback: T, value: any): T =>
 
 const richText = (value: any, fallback: any = ''): any => normalizeRichText(value, fallback)
 
+/** Pages made in the dashboard wait for their first publish. */
+const published = (doc: any) => !doc.texts?.isNew
+
 async function withPayload<T>(query: (payload: Awaited<ReturnType<typeof getPayloadClient>>) => Promise<T>, fallback: T): Promise<T> {
   noStore()
   if (!process.env.DATABASE_URI) return fallback
@@ -139,16 +142,18 @@ export async function getNavigation(): Promise<Navigation> {
       payload.findGlobal({ slug: 'navigation' }),
       payload.find({ collection: 'treatments', sort: 'order', limit: 20, depth: 0 })
     ])
-    const treatmentItems = treatmentResult.docs.map((doc: any) => ({
+    const treatmentItems = treatmentResult.docs.filter(published).map((doc: any) => ({
       label: doc.navLabel || doc.title,
-      href: `/${doc.slug}`
+      href: `/${doc.slug}`,
+      id: doc.id
     }))
 
     return {
       navItems: data.navItems?.length ? data.navItems : navigation.navItems,
       treatmentItems: treatmentItems.length ? treatmentItems : navigation.treatmentItems,
       ctaLabel: data.ctaLabel || navigation.ctaLabel,
-      ctaHref: data.ctaHref || navigation.ctaHref
+      ctaHref: data.ctaHref || navigation.ctaHref,
+      texts: data.texts || {}
     }
   }, navigation)
 }
@@ -210,7 +215,7 @@ export async function getGalleryPage() {
     ])
     const collectionItems = photoResult.docs?.map((doc: any) => ({
       image: mediaUrl(doc.image),
-      caption: doc.caption || doc.title,
+      caption: doc.caption || (doc.title === 'Foto' ? '' : doc.title),
       order: doc.order
     })).filter((item: any) => item.image) || []
     const legacy = {
@@ -282,7 +287,7 @@ export async function getAboutPage() {
 export async function getTreatments(): Promise<Treatment[]> {
   return withPayload(async (payload) => {
     const result: any = await payload.find({ collection: 'treatments', sort: 'order', depth: 2, limit: 20 })
-    return result.docs.map((doc: any) => ({
+    return result.docs.filter(published).map((doc: any) => ({
       ...doc,
       image: mediaUrl(doc.mainImage, treatments.find((t) => t.slug === doc.slug)?.image),
       whatBody: richText(doc.whatBody),
@@ -301,6 +306,7 @@ export async function getWorkshops(): Promise<Workshop[]> {
   return withPayload(async (payload) => {
     const result: any = await payload.find({ collection: 'workshops', sort: 'date', depth: 2, limit: 50, where: { active: { equals: true } } })
     return result.docs
+      .filter(published)
       .map((doc: any) => ({
         ...doc,
         image: mediaUrl(doc.image),
@@ -347,7 +353,7 @@ export async function getBlogPage() {
 export async function getBlogPosts(): Promise<BlogPost[]> {
   return withPayload(async (payload) => {
     const result: any = await payload.find({ collection: 'blog-posts', sort: '-publishedAt', depth: 2, limit: 50 })
-    return result.docs.map((doc: any) => ({
+    return result.docs.filter(published).map((doc: any) => ({
       ...doc,
       category: categoryLabels(doc.categories, doc.category)[0] || doc.category,
       categories: categoryLabels(doc.categories, doc.category),
@@ -532,7 +538,9 @@ export async function getLegalPage(slug: 'terms-page' | 'privacy-page'): Promise
       ...fallback,
       ...latest,
       hero: mergeHero(fallback.hero, latest.hero),
-      content: richText(latest.content, fallback.content)
+      content: richText(latest.content, fallback.content),
+      layout: published?.layout,
+      texts: published?.texts
     }
   }, fallback)
 }

@@ -1,8 +1,9 @@
 'use client'
 
 import { Check, ChevronDown } from 'lucide-react'
-import { useMemo, useState, useTransition } from 'react'
+import { useContext, useMemo, useState, useTransition } from 'react'
 
+import { EditContext, T } from './editable/Editable'
 import { Button } from './ui/Button'
 
 const cleanPhoneInput = (event: React.FormEvent<HTMLInputElement>) => {
@@ -12,12 +13,15 @@ const cleanPhoneInput = (event: React.FormEvent<HTMLInputElement>) => {
 export function ContactForm({
   intro,
   availabilityText,
-  contactReasons
+  contactReasons,
+  texts
 }: {
-  intro?: string
-  availabilityText?: string
+  texts?: Record<string, string>
+  intro?: React.ReactNode
+  availabilityText?: React.ReactNode
   contactReasons: string[]
 }) {
+  const editing = useContext(EditContext)
   const [sent, setSent] = useState(false)
   const [error, setError] = useState('')
   const [isPending, startTransition] = useTransition()
@@ -71,23 +75,23 @@ export function ContactForm({
       <input type="text" name="company" tabIndex={-1} autoComplete="off" className="form-honeypot" aria-hidden="true" />
       <input type="hidden" name="formStartedAt" value={formStartedAt} />
       <div className="form-grid">
-        <Field label="Naam" name="naam" required placeholder="Je naam" />
-        <Field label="E-mailadres" name="email" type="email" required placeholder="naam@voorbeeld.nl" />
+        <Field label={<T k="texts.formName" v={texts?.formName || 'Naam'} />} name="naam" required placeholder="Je naam" />
+        <Field label={<T k="texts.formEmail" v={texts?.formEmail || 'E-mailadres'} />} name="email" type="email" required placeholder="naam@voorbeeld.nl" />
       </div>
       <div className="form-grid">
         <Field
-          label="Telefoon"
+          label={<T k="texts.formPhone" v={texts?.formPhone || 'Telefoon'} />}
           name="telefoon"
           type="tel"
           placeholder="06 12 34 56 78"
-          hint="Optioneel - alleen cijfers, spaties en +"
+          hint={<T k="texts.formPhoneHint" v={texts?.formPhoneHint || 'Optioneel - alleen cijfers, spaties en +'} />}
           inputMode="tel"
           pattern="[0-9+()\s.-]{10,20}"
           maxLength={20}
           onInput={cleanPhoneInput}
         />
         <label className="field">
-          <span>Waarmee kan ik je helpen?</span>
+          <span><T k="texts.formReason" v={texts?.formReason || 'Waarmee kan ik je helpen?'} /></span>
           <span className="select-wrap">
             <select name="redenVoorContact" defaultValue="">
               <option value="" disabled>Maak een keuze...</option>
@@ -97,21 +101,27 @@ export function ContactForm({
           </span>
         </label>
       </div>
+      {editing ? (
+        <div className="kn-choices">
+          <strong>Keuzes in het keuzemenu (één per regel, klik om te wijzigen)</strong>
+          <T k="contactReasonChoices" v={contactReasons.join('\n')} />
+        </div>
+      ) : null}
       <label className="field">
-        <span>Bericht <small aria-hidden="true">*</small></span>
+        <span><T k="texts.formMessage" v={texts?.formMessage || 'Bericht'} /> <small aria-hidden="true">*</small></span>
         <textarea name="bericht" rows={5} required maxLength={2000} placeholder="Vertel kort waar je tegenaan loopt..." />
       </label>
       {error ? <p className="form-error" role="alert">{error}</p> : null}
       <div className="form-actions">
-        <Button type="submit" size="lg" disabled={isPending}>{isPending ? 'Versturen...' : 'Verstuur bericht'}</Button>
+        <Button type="submit" size="lg" disabled={isPending}>{isPending ? 'Versturen...' : <T k="texts.formSend" v={texts?.formSend || 'Verstuur bericht'} />}</Button>
         <small>{availabilityText || 'Je gegevens worden vertrouwelijk behandeld.'}</small>
       </div>
-      <p className="form-note">Dit formulier gebruikt spambeveiliging. Verstuur je bericht daarom niet meerdere keren achter elkaar.</p>
+      <p className="form-note"><T k="texts.formNote" v={texts?.formNote || 'Dit formulier gebruikt spambeveiliging. Verstuur je bericht daarom niet meerdere keren achter elkaar.'} /></p>
     </form>
   )
 }
 
-function Field({ label, hint, required, ...props }: { label: string; hint?: string } & React.InputHTMLAttributes<HTMLInputElement>) {
+function Field({ label, hint, required, ...props }: { label: React.ReactNode; hint?: React.ReactNode } & Omit<React.InputHTMLAttributes<HTMLInputElement>, 'label'>) {
   return (
     <label className="field">
       <span>{label}{required ? <small aria-hidden="true">*</small> : null}</span>

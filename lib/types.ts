@@ -10,7 +10,7 @@ export type MediaLike = {
 
 export type MediaSource = string | MediaLike
 
-export type NavItem = { label: string; href: string }
+export type NavItem = { label: string; href: string; id?: number }
 
 export type SiteSettings = {
   siteName: string
@@ -34,6 +34,7 @@ export type Navigation = {
   treatmentItems?: NavItem[]
   ctaLabel: string
   ctaHref: string
+  texts?: Record<string, string>
 }
 
 export type Hero = {

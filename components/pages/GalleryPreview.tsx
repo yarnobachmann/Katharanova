@@ -1,7 +1,10 @@
 'use client'
 
+import { PageBlocks } from '@/components/blocks/PageBlocks'
 import { X } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
+
+import { EditContext, PickImage, T } from '@/components/editable/Editable'
 
 import { Reveal } from '@/components/Reveal'
 import { ImageFrame } from '@/components/ui/ImageFrame'
@@ -10,8 +13,9 @@ import { usePayloadLivePreview } from '@/components/live-preview/usePayloadLiveP
 import { normalizeGalleryPage } from '@/lib/live-preview'
 import { imageObjectPosition, imageSrc } from '@/components/ui/ImageFrame'
 
-export function GalleryPreview({ page: initialPage }: { page: any }) {
+export function GalleryPreview({ page: initialPage, slot }: { page: any; slot?: React.ReactNode }) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null)
+  const editing = useContext(EditContext)
   const page = usePayloadLivePreview({
     globalSlug: 'gallery-page',
     initialData: initialPage,
@@ -37,13 +41,13 @@ export function GalleryPreview({ page: initialPage }: { page: any }) {
   return (
     <main>
       <PageHero {...page.hero} />
-      {galleryItems.length ? (
+      {galleryItems.length || editing ? (
         <section className="gallery-section section">
           <div className="container">
             <Reveal stagger variant="cards" className="photo-gallery">
               {galleryItems.map((item: any, index: number) => (
                 <figure className="gallery-item" key={`${imageSrc(item.image)}-${index}`}>
-                  <button type="button" className="gallery-image-button" onClick={() => setActiveIndex(index)}>
+                  <button type="button" className="gallery-image-button" onClick={() => { if (!editing) setActiveIndex(index) }}>
                     <ImageFrame
                       src={item.image}
                       alt={item.caption || page.hero.title || 'Kathara Nova sfeerbeeld'}
@@ -51,13 +55,23 @@ export function GalleryPreview({ page: initialPage }: { page: any }) {
                       tone={index % 3 === 0 ? 'clay' : index % 3 === 1 ? 'sand' : 'sage'}
                     />
                   </button>
-                  {item.caption ? <figcaption>{item.caption}</figcaption> : null}
+                  {editing && item.at !== undefined ? (
+                    <>
+                      <figcaption><T k={`galleryPhotos.${item.at}.caption`} v={item.caption} /></figcaption>
+                      <div className="kn-photo-tools">
+                        <PickImage k={`galleryPhotos.${item.at}.image`} />
+                        <button type="button" className="kn-pick" onClick={(event) => { event.stopPropagation(); editing.remove('galleryPhotos', item.at) }}>Verwijderen</button>
+                      </div>
+                    </>
+                  ) : item.caption ? <figcaption>{item.caption}</figcaption> : null}
                 </figure>
               ))}
+              {editing ? <button type="button" className="kn-photo-add" onClick={(event) => { event.stopPropagation(); editing.pickImage('galleryPhotos.new.image') }}>+ Foto toevoegen</button> : null}
             </Reveal>
           </div>
         </section>
       ) : null}
+      {slot ?? <PageBlocks blocks={(page as any).layout} />}
       {activeItem ? (
         <div className="gallery-lightbox" role="dialog" aria-modal="true" aria-label={activeItem.caption || page.hero.title || 'Vergrote foto'} onClick={() => setActiveIndex(null)}>
           <button type="button" className="gallery-lightbox-close" aria-label="Sluiten" onClick={() => setActiveIndex(null)}>

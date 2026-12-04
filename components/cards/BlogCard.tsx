@@ -39,11 +39,11 @@ export function BlogCard({ post, featured = false }: { post: BlogPost; featured?
   )
 }
 
-export function Meta({ post }: { post: BlogPost }) {
+export function Meta({ post, readTime }: { post: BlogPost; readTime?: React.ReactNode }) {
   return (
     <div className="meta-row">
       <span><Calendar size={15} />{formatDate(post.publishedAt)}</span>
-      <span><Clock size={15} />{post.readTime} lezen</span>
+      <span><Clock size={15} />{readTime ?? post.readTime} lezen</span>
     </div>
   )
 }

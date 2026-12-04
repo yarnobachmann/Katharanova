@@ -1,17 +1,18 @@
 'use client'
 
+import { PageBlocks } from '@/components/blocks/PageBlocks'
 import { ChevronLeft, ChevronRight, MapPin } from 'lucide-react'
 import { useRef, useState } from 'react'
 
+import { PickImage, R, T } from '@/components/editable/Editable'
 import { Reveal } from '@/components/Reveal'
-import { RichTextRenderer } from '@/components/cms/RichTextRenderer'
 import { usePayloadLivePreview } from '@/components/live-preview/usePayloadLivePreview'
 import { Button } from '@/components/ui/Button'
 import { imageObjectPosition, imageSrc } from '@/components/ui/ImageFrame'
 import { PageHero } from '@/components/ui/PageHero'
 import { normalizeLocationPage } from '@/lib/live-preview'
 
-export function LocationPreview({ page: initialPage }: { page: any }) {
+export function LocationPreview({ page: initialPage, slot }: { page: any; slot?: React.ReactNode }) {
   const page = usePayloadLivePreview({
     globalSlug: 'location-page',
     initialData: initialPage,
@@ -26,9 +27,9 @@ export function LocationPreview({ page: initialPage }: { page: any }) {
       <section className="section location-section">
         <div className="container location-layout">
           <Reveal className="location-copy" variant="section">
-            <span className="location-kicker"><MapPin size={18} /> Praktijkruimte</span>
-            <h2>{page.introTitle || 'Welkom in de praktijk'}</h2>
-            <RichTextRenderer content={page.intro} />
+            <span className="location-kicker"><MapPin size={18} /> <T k="texts.kicker" v={page.texts?.kicker || 'Praktijkruimte'} /></span>
+            <h2><T k="introTitle" v={page.introTitle || 'Welkom in de praktijk'} /></h2>
+            <R k="intro" v={page.intro} />
           </Reveal>
           {carouselItems.length ? <LocationCarousel items={carouselItems} title={page.hero?.title || 'Locatie'} /> : null}
         </div>
@@ -37,24 +38,25 @@ export function LocationPreview({ page: initialPage }: { page: any }) {
         <section className="section-tight location-text-section section-after-soft-separator">
           <div className="container location-text-grid">
             {textBlocks.map((block: any, index: number) => (
-              <Reveal className="location-text-block" key={block.title || index} variant="cards">
+              <Reveal className="location-text-block" key={index} variant="cards">
                 <span>{String(index + 1).padStart(2, '0')}</span>
-                <h3>{block.title}</h3>
-                <p>{block.text}</p>
+                <h3><T k={`textBlocks.${index}.title`} v={block.title} /></h3>
+                <p><T k={`textBlocks.${index}.text`} v={block.text} /></p>
               </Reveal>
             ))}
           </div>
         </section>
       ) : null}
+      {slot ?? <PageBlocks blocks={(page as any).layout} />}
       {page.cta?.title ? (
         <section className="section-tight location-cta">
           <div className="container-text">
             <Reveal className="location-cta-inner" variant="section">
-              <h2>{page.cta.title}</h2>
-              {page.cta.text ? <p>{page.cta.text}</p> : null}
+              <h2><T k="cta.title" v={page.cta.title} /></h2>
+              {page.cta.text ? <p><T k="cta.text" v={page.cta.text} /></p> : null}
               <div className="location-cta-actions">
-                {page.cta.primaryLabel && page.cta.primaryHref ? <Button href={page.cta.primaryHref}>{page.cta.primaryLabel}</Button> : null}
-                {page.cta.secondaryLabel && page.cta.secondaryHref ? <Button href={page.cta.secondaryHref} variant="ghost">{page.cta.secondaryLabel}</Button> : null}
+                {page.cta.primaryLabel && page.cta.primaryHref ? <Button href={page.cta.primaryHref}><T k="cta.primaryLabel" v={page.cta.primaryLabel} /></Button> : null}
+                {page.cta.secondaryLabel && page.cta.secondaryHref ? <Button href={page.cta.secondaryHref} variant="ghost"><T k="cta.secondaryLabel" v={page.cta.secondaryLabel} /></Button> : null}
               </div>
             </Reveal>
           </div>
@@ -100,7 +102,8 @@ function LocationCarousel({ items, title }: { items: any[]; title: string }) {
                   loading={index === 0 ? 'eager' : 'lazy'}
                   style={objectPosition ? { objectPosition } : undefined}
                 />
-                {item.caption ? <figcaption>{item.caption}</figcaption> : null}
+                {item.caption ? <figcaption><T k={`carouselItems.${index}.caption`} v={item.caption} /></figcaption> : null}
+                <PickImage k={`carouselItems.${index}.image`} />
               </figure>
             )
           })}

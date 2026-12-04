@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
 
+import { T } from '@/components/editable/Editable'
 import { Button } from '@/components/ui/Button'
 import { Logo } from '@/components/ui/Logo'
 import { safeHref } from '@/lib/safeUrl'
@@ -51,14 +52,14 @@ export function Header({ settings, navigation }: { settings: SiteSettings; navig
   return (
     <header className={`site-header ${scrolled || open ? 'site-header-scrolled' : ''}`}>
       <div className="container-wide header-inner">
-        <Logo mark={settings.logoMark} full={settings.logoFull} />
+        <Logo mark={settings.logoMark} full={settings.logoFull} word={<T k="texts.logo" v={navigation.texts?.logo || 'Kathara Nova'} />} />
         <nav className="desktop-nav" aria-label="Hoofdnavigatie">
           {primaryItems.map((item) => (
-            <Link key={item.href} href={safeHref(item.href)} className={pathname === item.href ? 'active' : ''}>{item.label}</Link>
+            <Link key={item.href} href={safeHref(item.href)} className={pathname === item.href ? 'active' : ''}><T k={`nav.${item.href}`} v={item.label} /></Link>
           ))}
           <NavDropdown
             id="treatments"
-            label="Behandelingen"
+            label={navigation.texts?.treatments || 'Behandelingen'}
             items={treatmentItems}
             active={treatmentActive}
             pathname={pathname}
@@ -67,7 +68,7 @@ export function Header({ settings, navigation }: { settings: SiteSettings; navig
           />
           <NavDropdown
             id="practice"
-            label="Praktijk"
+            label={navigation.texts?.practice || 'Praktijk'}
             items={practiceItems}
             active={practiceActive}
             pathname={pathname}
@@ -76,7 +77,7 @@ export function Header({ settings, navigation }: { settings: SiteSettings; navig
           />
         </nav>
         <div className="header-actions">
-          <div className="desktop-cta"><Button href={navigation.ctaHref} size="sm" className="header-appointment-btn">{navigation.ctaLabel}</Button></div>
+          <div className="desktop-cta"><Button href={navigation.ctaHref} size="sm" className="header-appointment-btn"><T k="navigation.ctaLabel" v={navigation.ctaLabel} /></Button></div>
           <button className="mobile-trigger" type="button" aria-label="Menu" aria-expanded={open} onClick={() => setOpen((value) => !value)}>
             {open ? <X size={22} /> : <Menu size={22} />}
           </button>
@@ -88,7 +89,7 @@ export function Header({ settings, navigation }: { settings: SiteSettings; navig
         ))}
         <MobileDropdown
           id="treatments"
-          label="Behandelingen"
+          label={navigation.texts?.treatments || 'Behandelingen'}
           items={treatmentItems}
           pathname={pathname}
           active={treatmentActive}
@@ -97,7 +98,7 @@ export function Header({ settings, navigation }: { settings: SiteSettings; navig
         />
         <MobileDropdown
           id="practice"
-          label="Praktijk"
+          label={navigation.texts?.practice || 'Praktijk'}
           items={practiceItems}
           pathname={pathname}
           active={practiceActive}

@@ -15,7 +15,7 @@ type MediaUsageExclude = {
 }
 
 function isMediaId(value: number | string | undefined): value is number | string {
-  return typeof value === 'number' || typeof value === 'string'
+  return (typeof value === 'number' && Number.isFinite(value)) || (typeof value === 'string' && /^\d+$/.test(value))
 }
 
 const globalMediaFields = [

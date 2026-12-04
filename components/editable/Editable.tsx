@@ -1,0 +1,94 @@
+'use client'
+
+/**
+ * Click-to-edit parts. On the public site they print the value and nothing else;
+ * inside the page editor the same spot can be typed in or clicked.
+ */
+import { createContext, useContext, useEffect, useRef } from 'react'
+
+import { RichTextRenderer } from '@/components/cms/RichTextRenderer'
+import { lexicalToHtml } from '@/lib/editor/richtext'
+
+export type Editing = {
+  set: (path: string, value: string) => void
+  pickImage: (path: string) => void
+  /** Takes one row out of a list, such as a photo. */
+  remove: (list: string, index: number) => void
+  /** Rich texts that hold formatting typing would lose. */
+  locked: string[]
+}
+
+export const EditContext = createContext<Editing | null>(null)
+
+/** Keeps clicks and keys inside the text, so the page editor around it does not react. */
+const keep = {
+  onClick: (event: React.MouseEvent) => { event.preventDefault(); event.stopPropagation() },
+  onPointerDown: (event: React.PointerEvent) => event.stopPropagation(),
+  onKeyDown: (event: React.KeyboardEvent) => event.stopPropagation()
+}
+
+/** An own tag, so the site's styles for spans never apply to the typing spot. */
+const Spot = 'kn-t' as unknown as 'span'
+
+/** The text is put in by hand, so React never moves the cursor while someone types. */
+function TypingSpot({ value, onDone }: { value: string; onDone: (value: string) => void }) {
+  const ref = useRef<HTMLSpanElement>(null)
+  useEffect(() => {
+    const element = ref.current
+    if (element && element !== element.ownerDocument.activeElement && element.innerText !== value) element.innerText = value
+  }, [value])
+  return (
+    <Spot
+      {...keep}
+      ref={ref}
+      className="kn-type"
+      contentEditable="plaintext-only"
+      suppressContentEditableWarning
+      data-placeholder="Typ hier"
+      onBlur={(event) => { const next = event.currentTarget.innerText.trim(); if (next !== value) onDone(next) }}
+    />
+  )
+}
+
+export function T({ k, v }: { k: string; v?: string | null }) {
+  const editing = useContext(EditContext)
+  if (!editing) return <>{v}</>
+  return <TypingSpot value={v || ''} onDone={(next) => editing.set(k, next)} />
+}
+
+function RichSpot({ value, onDone }: { value: any; onDone: (html: string) => void }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const html = lexicalToHtml(value)
+  useEffect(() => {
+    const element = ref.current
+    if (element && !element.contains(element.ownerDocument.activeElement) && element !== element.ownerDocument.activeElement) element.innerHTML = html
+  }, [html])
+  return (
+    <div
+      {...keep}
+      ref={ref}
+      className="kn-type kn-type-rich"
+      contentEditable
+      suppressContentEditableWarning
+      onBlur={(event) => { if (event.currentTarget.innerHTML !== html) onDone(event.currentTarget.innerHTML) }}
+    />
+  )
+}
+
+/** A longer text with paragraphs, lists and links. */
+export function R({ k, v }: { k: string; v: any }) {
+  const editing = useContext(EditContext)
+  if (!editing || editing.locked.includes(k)) return <RichTextRenderer content={v} />
+  return <RichSpot value={v} onDone={(html) => editing.set(k, html)} />
+}
+
+/** A button on top of a picture to choose another one. */
+export function PickImage({ k }: { k: string }) {
+  const editing = useContext(EditContext)
+  if (!editing) return null
+  return (
+    <button type="button" className="kn-pick" {...keep} onClick={(event) => { event.preventDefault(); event.stopPropagation(); editing.pickImage(k) }}>
+      Foto wijzigen
+    </button>
+  )
+}

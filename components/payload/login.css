@@ -1,0 +1,25 @@
+.template-minimal:has(.kn-login-welcome) {
+  background: radial-gradient(120% 90% at 50% 0%, #fbf7ef 0%, #efe6d4 60%, #e8dac2 100%);
+}
+.template-minimal:has(.kn-login-welcome)::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: url('/assets/logo-phoenix-mark.png') no-repeat right -8vw bottom -10vh / min(70vh, 70vw);
+  opacity: 0.09;
+  pointer-events: none;
+}
+.template-minimal:has(.kn-login-welcome) .template-minimal__wrap {
+  max-width: 440px;
+  padding: 2.5rem;
+  background: #fbf7ef;
+  border: 1px solid #e8dac2;
+  border-radius: 28px;
+  box-shadow: 0 30px 60px -40px rgba(42, 33, 26, 0.45);
+}
+.kn-login-welcome { text-align: center; margin-bottom: 1.75rem; color: #2a211a; }
+.kn-login-welcome span { font-size: 12px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: #a87a22; }
+.kn-login-welcome h1 { margin: 0.4rem 0 0; font-family: "Cormorant Garamond", "Iowan Old Style", Georgia, serif; font-size: 2.4rem; }
+.kn-to-dashboard { display: grid; gap: 0.25rem; margin-bottom: 2rem; padding: 1.25rem 1.5rem; border-radius: 18px; background: #2a211a; color: #f7f1e6; text-decoration: none; }
+.kn-to-dashboard strong { font-family: "Cormorant Garamond", "Iowan Old Style", Georgia, serif; font-size: 1.5rem; }
+.kn-to-dashboard span { color: #e8dac2; }
