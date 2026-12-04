@@ -110,7 +110,7 @@ export function HomeView({ page, treatments, workshops, slot }: { page: any; tre
             <Button href="/workshops" variant="ghost" iconRight={<ArrowRight size={16} />}><T k="texts.workshopsButton" v={page.texts?.workshopsButton || 'Alle workshops'} /></Button>
           </div>
           <Reveal stagger variant="cards" className="home-workshop-grid">
-            {workshops.slice(0, 3).map((workshop) => (
+            {[...workshops].sort((a, b) => Number(b.featured) - Number(a.featured)).slice(0, 2).map((workshop) => (
               <Card key={workshop.slug} as="article" tone={workshop.tone} interactive className="mini-workshop">
                 <div className="mini-workshop-top">
                   <strong>{shortWorkshopDateLabel(workshop.date, workshop.dateLabel || 'Op aanvraag')}</strong>

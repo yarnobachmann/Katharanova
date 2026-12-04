@@ -21,6 +21,7 @@
 
 .blog-card-link, .blog-feature-link { display: flex; color: inherit; text-decoration: none; }
 .blog-card { display: flex; flex-direction: column; width: 100%; padding: 0; overflow: hidden; }
+.blog-card .image-frame { border-radius: 0; box-shadow: none; flex: none; }
 .blog-card-body { display: flex; flex-direction: column; gap: 12px; padding: 22px 22px 24px; flex: 1; }
 .blog-card-body p { flex: 1; font-size: var(--text-sm); }
 .meta-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; color: var(--text-muted); font-size: var(--text-sm); }
