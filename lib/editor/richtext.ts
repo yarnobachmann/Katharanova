@@ -23,6 +23,9 @@ export function editable(state: any): boolean {
   return !state?.root || ok(state.root)
 }
 
+/** Plain text as paragraphs. */
+export const plainToHtml = (value: string) => value.split(/\n{2,}/).filter((part) => part.trim()).map((part) => `<p>${escape(part.trim()).replace(/\n/g, '<br>')}</p>`).join('')
+
 export function lexicalToHtml(state: any): string {
   const render = (node: any): string => {
     if (node.type === 'text') {

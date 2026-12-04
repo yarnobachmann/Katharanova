@@ -37,7 +37,7 @@ export function WorkshopDetailPreview({ workshop: initialWorkshop, slot }: { wor
       <section className="section workshop-detail">
         <div className="container grid-2 treatment-layout">
           <article className="article-body">
-            <R k="content" v={workshop.content || workshop.excerpt} />
+            <R k="content" v={workshop.content} />
           </article>
           <aside className="sticky side-stack">
             <Card tone="cream" className="workshop-detail-card">

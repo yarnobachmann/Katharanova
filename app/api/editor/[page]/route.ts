@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { createLocalReq, updateOperationGlobal } from 'payload'
 
 import { blockTypes, mediaId } from '@/lib/editor/blocks'
 import { type Field, fieldsFor, icons, key, target } from '@/lib/editor/pages'
@@ -80,6 +81,8 @@ export async function PUT(request: Request, { params }: { params: Promise<{ page
   if (problem) return fail(problem, 400)
 
   const publish = body.publish === true
+  // An automatic save keeps updating one concept instead of filling the version history.
+  const autosave = !publish && body.auto === true
   const values = body.values || {}
   const access = { user, overrideAccess: false }
 
@@ -107,8 +110,12 @@ export async function PUT(request: Request, { params }: { params: Promise<{ page
 
     if (publish && current.texts?.isNew) data.texts = { ...current.texts, ...data.texts, isNew: '' }
 
-    if ('global' in found) await payload.updateGlobal({ slug: found.global, data, draft: !publish, ...access })
-    else await payload.update({ collection: found.collection, id: found.id, data, draft: !publish, ...access })
+    if ('global' in found && autosave) {
+      // updateGlobal has no autosave option, so the operation behind it is called.
+      const globalConfig = payload.globals.config.find((entry: any) => entry.slug === found.global)
+      await updateOperationGlobal({ slug: found.global, data, draft: true, autosave, globalConfig, overrideAccess: false, req: await createLocalReq({ user }, payload) } as any)
+    } else if ('global' in found) await payload.updateGlobal({ slug: found.global, data, draft: !publish, ...access })
+    else await payload.update({ collection: found.collection, id: found.id, data, draft: !publish, autosave, ...access })
     await saveCards(payload, values.cards, publish, access)
     if (publish && 'global' in found && found.global === 'gallery-page' && Array.isArray(values.galleryPhotos)) await saveGallery(payload, values.galleryPhotos, access)
   } catch (error) {

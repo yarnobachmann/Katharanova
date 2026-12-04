@@ -310,7 +310,7 @@ export async function getWorkshops(): Promise<Workshop[]> {
       .map((doc: any) => ({
         ...doc,
         image: mediaUrl(doc.image),
-        content: richText(doc.content, doc.excerpt)
+        content: richText(doc.content)
       }))
       .sort((a: Workshop, b: Workshop) => {
         if (!a.date && !b.date) return a.title.localeCompare(b.title)

@@ -233,6 +233,6 @@ export function normalizeWorkshop(initial: Workshop, data: any): Workshop {
     image: mediaUrl(data.image, initial.image),
     active: data.active ?? initial.active,
     featured: data.featured ?? initial.featured,
-    content: richText(data.content, data.excerpt || initial.content || initial.excerpt)
+    content: richText(data.content, initial.content)
   }
 }

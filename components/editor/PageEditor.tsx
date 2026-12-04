@@ -231,6 +231,12 @@ export function PageEditor({ id, title, path, concept, initial, page, more, lock
   const [status, setStatus] = useState(draft ? 'Laatste versie is een concept' : concept ? '' : 'Publiceren staat direct online')
   const dirty = useRef(false)
   const published = useRef((initial.root.props || {}) as Record<string, unknown>)
+  // Fields sent before are sent again, so changing something back also reaches the concept.
+  const touched = useRef(new Set<string>())
+  const last = useRef('')
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  // Saves go one after another, so a late automatic save never lands on top of a publish.
+  const queue = useRef(Promise.resolve())
   const first = useRef(JSON.stringify([initial.root.props, initial.content]))
   const fields = useMemo(() => fieldsFor(target(id)!), [id])
   const gallery = id === 'gallery-page'
@@ -258,12 +264,14 @@ export function PageEditor({ id, title, path, concept, initial, page, more, lock
     return () => window.removeEventListener('beforeunload', warn)
   }, [])
 
-  const save = async (data: Data, publish: boolean) => {
+  const store = async (data: Data, publish: boolean, auto: boolean) => {
     setStatus('Opslaan…')
+    const sent = JSON.stringify([data.root.props, data.content])
     try {
       const root = (data.root.props || {}) as Record<string, unknown>
       // Only what really changed is sent, so untouched fields stay as stored.
-      const values: Record<string, unknown> = Object.fromEntries(Object.entries(root).filter(([name, value]) => JSON.stringify(value) !== JSON.stringify(published.current[name])))
+      const values: Record<string, unknown> = Object.fromEntries(Object.entries(root).filter(([name, value]) => touched.current.has(name) || JSON.stringify(value) !== JSON.stringify(published.current[name])))
+      Object.keys(values).forEach((name) => touched.current.add(name))
       for (const field of fields) {
         const name = key(field.name)
         if (field.type === 'rich' && typeof values[name] === 'string') values[name] = htmlToLexical(values[name] as string)
@@ -272,16 +280,17 @@ export function PageEditor({ id, title, path, concept, initial, page, more, lock
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'same-origin',
-        body: JSON.stringify({ publish, values, layout: data.content.map((entry) => toStoredBlock(entry as never)) })
+        body: JSON.stringify({ publish, auto, values, layout: data.content.map((entry) => toStoredBlock(entry as never)) })
       })
       if (!response.ok) throw new Error((await response.json().catch(() => ({}))).error || 'Opslaan is niet gelukt.')
       if (publish) {
         published.current = root
+        touched.current.clear()
       }
       // Prices and questions have no concept; they wait for publishing.
       const photos = 'galleryPhotos' in values
       const waiting = !publish && (photos || Object.keys((root.cards || {}) as object).some((name) => cardPath(name)?.drafts === false))
-      dirty.current = waiting
+      dirty.current = waiting || sent !== last.current
       // New photos have just got their number; read them again.
       if (publish && photos) return window.location.reload()
       setStatus(publish ? 'Gepubliceerd' : waiting ? `Concept opgeslagen. ${photos ? 'Foto’s' : 'Prijzen en vragen'} pas bij Publiceren` : 'Concept opgeslagen')
@@ -290,12 +299,29 @@ export function PageEditor({ id, title, path, concept, initial, page, more, lock
     }
   }
 
+  const save = (data: Data, publish: boolean, auto = false) => {
+    clearTimeout(timer.current)
+    last.current ||= JSON.stringify([data.root.props, data.content])
+    queue.current = queue.current.then(() => store(data, publish, auto))
+  }
+
+  // A few seconds after the last change it is kept as a concept. Visitors only see it after Publiceren.
+  const changed = (data: Data) => {
+    const now = JSON.stringify([data.root.props, data.content])
+    if (now === (last.current || first.current)) return
+    last.current = now
+    dirty.current = true
+    setStatus('Niet opgeslagen')
+    clearTimeout(timer.current)
+    if (concept) timer.current = setTimeout(() => save(data, false, true), 3000)
+  }
+
   return (
     <Puck
       config={config}
       data={initial}
       headerTitle={title}
-      onChange={(data) => { if (JSON.stringify([data.root.props, data.content]) !== first.current) { dirty.current = true; setStatus('Niet opgeslagen') } }}
+      onChange={changed}
       overrides={{ drawerItem: ListItem, headerActions: () => (
         <>
           <Actions status={status} path={path} concept={concept} onSave={save} />

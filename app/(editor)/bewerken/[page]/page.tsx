@@ -5,7 +5,7 @@ import { PageEditor } from '@/components/editor/PageEditor'
 import * as cms from '@/lib/cms'
 import { toEditorBlock } from '@/lib/editor/blocks'
 import { fieldsFor, globalPages, key, read, target, type Target } from '@/lib/editor/pages'
-import { editable, lexicalToHtml } from '@/lib/editor/richtext'
+import { editable, lexicalToHtml, plainToHtml } from '@/lib/editor/richtext'
 import * as preview from '@/lib/live-preview'
 import { getPayloadClient } from '@/lib/payload/client'
 
@@ -84,9 +84,14 @@ export default async function EditPage({ params }: { params: Promise<{ page: str
     const shown = read(page, field.shows || field.name)
     if (field.type === 'image') values[name] = read(draft, field.name) ?? null
     else if (field.type === 'rich') {
-      if (shown && typeof shown === 'object' && shown.root && editable(shown)) {
-        values[name] = lexicalToHtml(shown)
-        stored[name] = shown
+      if (shown && typeof shown === 'object' && shown.root) {
+        if (editable(shown)) {
+          values[name] = lexicalToHtml(shown)
+          stored[name] = shown
+        } else locked.push(name)
+      } else if (!shown || typeof shown === 'string') {
+        // Nothing written yet, or a standard text: both can be typed in.
+        values[name] = plainToHtml(shown || '')
       } else locked.push(name)
     } else if (field.type === 'labels') values[name] = (shown || []).map((entry: any) => ({ label: typeof entry === 'string' ? entry : entry.label }))
     else if (field.type === 'list') {
