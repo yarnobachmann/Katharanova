@@ -1,11 +1,14 @@
 import type { MetadataRoute } from 'next'
 
-import { getBlogPosts, getTreatments } from '@/lib/cms'
+import { getBlogPosts, getTreatments, getWorkshops } from '@/lib/cms'
 import { serverUrl } from '@/lib/env'
+
+export const dynamic = 'force-dynamic'
 
 const staticRoutes = [
   '/',
   '/over-mij',
+  '/locatie',
   '/fotogallerij',
   '/workshops',
   '/blog',
@@ -15,35 +18,19 @@ const staticRoutes = [
   '/privacy'
 ]
 
-const treatmentRoute = (slug: string) => {
-  if (slug === 'innerlijk' || slug === 'innerlijk-werk') return '/innerlijk-werk'
-  if (slug === 'transhealing') return '/transhealing'
-  return `/${slug}`
-}
+// A date only where we know when the text really changed.
+const entry = (path: string, changed?: string) => ({
+  url: `${serverUrl}${path}`,
+  ...(changed ? { lastModified: new Date(changed) } : {})
+})
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [treatments, posts] = await Promise.all([getTreatments(), getBlogPosts()])
+  const [treatments, workshops, posts] = await Promise.all([getTreatments(), getWorkshops(), getBlogPosts()])
 
-  const staticEntries = staticRoutes.map((route) => ({
-    url: `${serverUrl}${route}`,
-    lastModified: new Date(),
-    changeFrequency: 'monthly' as const,
-    priority: route === '/' ? 1 : 0.8
-  }))
-
-  const treatmentEntries = treatments.map((treatment) => ({
-    url: `${serverUrl}${treatmentRoute(treatment.slug)}`,
-    lastModified: new Date(),
-    changeFrequency: 'monthly' as const,
-    priority: 0.85
-  }))
-
-  const postEntries = posts.map((post) => ({
-    url: `${serverUrl}/blog/${post.slug}`,
-    lastModified: new Date(post.publishedAt),
-    changeFrequency: 'monthly' as const,
-    priority: post.featured ? 0.75 : 0.65
-  }))
-
-  return [...staticEntries, ...treatmentEntries, ...postEntries]
+  return [
+    ...staticRoutes.map((route) => entry(route)),
+    ...treatments.map((item: any) => entry(`/${item.slug}`, item.updatedAt)),
+    ...workshops.map((item: any) => entry(`/workshops/${item.slug}`, item.updatedAt)),
+    ...posts.map((item: any) => entry(`/blog/${item.slug}`, item.updatedAt))
+  ]
 }

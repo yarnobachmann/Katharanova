@@ -9,7 +9,7 @@ export async function generateMetadata() {
 
   return createMetadata({
     title: 'Tarieven holistische therapie en opstellingen | Kathara Nova',
-    description: 'Bekijk de tarieven voor 1-op-1 sessies, transheling, innerlijk werk, opstellingen en workshops bij Kathara Nova.',
+    description: 'Bekijk de tarieven voor 1-op-1 sessies, trance-healing, belemmerende overtuigingen, opstellingen en workshops bij Kathara Nova.',
     image: page.hero.image,
     path: '/tarieven'
   })

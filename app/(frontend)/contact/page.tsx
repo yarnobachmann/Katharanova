@@ -9,7 +9,7 @@ export async function generateMetadata() {
 
   return createMetadata({
     title: 'Contact met Kathara Nova in Schoonoord | Plan een afspraak',
-    description: 'Stel je vraag of plan een afspraak voor holistische therapie, transheling of een opstelling bij Kathara Nova in Schoonoord.',
+    description: 'Stel je vraag of plan een afspraak voor holistische therapie, trance-healing of een opstelling bij Kathara Nova in Schoonoord.',
     image: page.hero.image || page.image,
     path: '/contact'
   })

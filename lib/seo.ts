@@ -12,8 +12,20 @@ type MetadataInput = {
 }
 
 const siteName = 'Kathara Nova'
-const defaultDescription = 'Holistische therapie, transheling, opstellingen en bewustwording in Schoonoord, Drenthe.'
+const defaultDescription = 'Holistische therapie, trance-healing, opstellingen en bewustwording in Schoonoord, Drenthe.'
 const defaultTitle = 'Holistische therapie in Schoonoord | Kathara Nova'
+
+// Text from the admin can hold line breaks and double spaces.
+const tidy = (value: string) => plain(value).replace(/\s+/g, ' ').trim()
+
+// Search results show about 160 characters: end on a full sentence when possible.
+const shorten = (text: string, max = 160) => {
+  if (text.length <= max) return text
+  const start = text.slice(0, max + 1)
+  const sentence = start.lastIndexOf('. ')
+  if (sentence >= 70) return start.slice(0, sentence + 1)
+  return `${start.slice(0, start.lastIndexOf(' ', max - 1))}…`
+}
 
 const absoluteUrl = (path = '/') => {
   if (path.startsWith('http')) return path
@@ -29,8 +41,8 @@ export function createMetadata({
   path = '/',
   title = defaultTitle
 }: MetadataInput = {}): Metadata {
-  title = plain(title)
-  description = plain(description)
+  title = tidy(title).replace(/[\s.]+\|/, ' |')
+  description = shorten(tidy(description))
   const canonical = absoluteUrl(path)
   const imageUrl = absoluteUrl(mediaSourceUrl(image))
 
@@ -70,7 +82,14 @@ export function createMetadata({
 }
 
 export function pageTitle(title: string) {
-  return title.includes(siteName) ? title : `${title} | ${siteName}`
+  const clean = tidy(title).replace(/\.$/, '')
+  return clean.includes(siteName) ? clean : `${clean} | ${siteName}`
+}
+
+/** Page title with the place people search for, kept short enough for a search result. */
+export function placedTitle(title: string) {
+  const full = pageTitle(`${tidy(title)} in Schoonoord, Drenthe`)
+  return full.length <= 60 ? full : pageTitle(`${tidy(title)} in Drenthe`)
 }
 
 export function createBusinessSchema(settings: SiteSettings) {
@@ -144,7 +163,7 @@ export function createHomePageSchema(treatments: { slug: string; title: string }
           '@type': 'ListItem',
           position: index + 2,
           url: `${serverUrl}/${treatment.slug}`,
-          name: treatment.title
+          name: tidy(treatment.title)
         }))
       ]
     }

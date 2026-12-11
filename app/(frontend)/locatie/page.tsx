@@ -9,7 +9,7 @@ export async function generateMetadata() {
 
   return createMetadata({
     title: 'Praktijkruimte in Schoonoord | Kathara Nova',
-    description: 'Een rustige praktijkruimte in Schoonoord voor holistische therapie, transheling, opstellingen en persoonlijke begeleiding.',
+    description: 'Een rustige praktijkruimte in Schoonoord voor holistische therapie, trance-healing, opstellingen en persoonlijke begeleiding.',
     image: page.hero.image || page.carouselItems?.[0]?.image,
     path: '/locatie'
   })

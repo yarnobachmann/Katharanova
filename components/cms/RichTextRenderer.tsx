@@ -40,6 +40,8 @@ function renderNode(node: any, key: number): ReactNode {
     case 'paragraph':
       return <p key={key}>{children}</p>
     case 'heading': {
+      // The page already has its main heading, so a level 1 heading in a text keeps its size but not its rank.
+      if (node.tag === 'h1') return <h2 key={key} className="kn-h1">{children}</h2>
       const Tag = (node.tag || 'h2') as ElementType
       return <Tag key={key}>{children}</Tag>
     }

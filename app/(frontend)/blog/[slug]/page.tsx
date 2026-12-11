@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation'
 
 import { BlogPostPreview } from '@/components/pages/BlogPostPreview'
 import { getBlogPost, getBlogPosts } from '@/lib/cms'
+import { followMove, movedPosts } from '@/lib/movedPages'
 import { createMetadata, pageTitle } from '@/lib/seo'
 
 export const dynamic = 'force-dynamic'
@@ -22,7 +23,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function BlogPostPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
   const [post, posts] = await Promise.all([getBlogPost(slug), getBlogPosts()])
-  if (!post) notFound()
+  if (!post) {
+    followMove(movedPosts, slug, posts.map((item) => item.slug), '/blog')
+    notFound()
+  }
   const related = posts.filter((item) => item.slug !== post.slug).slice(0, 3)
 
   return <BlogPostPreview post={post} related={related} />

@@ -9,7 +9,7 @@ export async function generateMetadata() {
 
   return createMetadata({
     title: 'Holistische therapie in Schoonoord | Kathara Nova',
-    description: 'Kathara Nova begeleidt je in Schoonoord en Drenthe met transheling, opstellingen, innerlijk werk, heling en bewustwording.',
+    description: 'Kathara Nova begeleidt je in Schoonoord en Drenthe met trance-healing, systeem- en familieopstellingen, heling en bewustwording.',
     image: page.hero.image,
     path: '/'
   })

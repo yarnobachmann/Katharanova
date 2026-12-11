@@ -9,7 +9,7 @@ export async function generateMetadata() {
 
   return createMetadata({
     title: 'Blog over heling en bewustwording | Kathara Nova',
-    description: 'Lees artikelen over heling, bewustwording, opstellingen, transheling, innerlijk werk en persoonlijke groei.',
+    description: 'Lees artikelen over heling, bewustwording, opstellingen, trance-healing, belemmerende overtuigingen en persoonlijke groei.',
     image: page.hero.image,
     path: '/blog'
   })
