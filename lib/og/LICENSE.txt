@@ -1,0 +1,5 @@
+cormorant-600.woff: Cormorant Garamond, Copyright the Cormorant Project Authors
+mulish-600.woff: Mulish, Copyright the Mulish Project Authors
+
+Both are licensed under the SIL Open Font License 1.1: https://openfontlicense.org
+Files from https://fontsource.org

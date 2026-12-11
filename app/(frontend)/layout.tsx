@@ -7,6 +7,8 @@ import '@/components/pages/pages.css'
 import './site.css'
 
 export const metadata = createMetadata()
+// Discord colours the side of a shared link with this.
+export const viewport = { themeColor: '#C9942E' }
 
 export default async function FrontendLayout({ children }: { children: React.ReactNode }) {
   const [settings, navigation] = await Promise.all([getSiteSettings(), getNavigation()])

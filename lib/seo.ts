@@ -2,6 +2,7 @@ import { plain } from './bold'
 import type { Metadata } from 'next'
 
 import { serverUrl } from './env'
+import { ogImagePath } from './og/url'
 import type { MediaSource, SiteSettings } from './types'
 
 type MetadataInput = {
@@ -44,7 +45,8 @@ export function createMetadata({
   title = tidy(title).replace(/[\s.]+\|/, ' |')
   description = shorten(tidy(description))
   const canonical = absoluteUrl(path)
-  const imageUrl = absoluteUrl(mediaSourceUrl(image))
+  const cardTitle = title.split(' | ')[0]
+  const card = { url: absoluteUrl(ogImagePath(cardTitle, mediaSourceUrl(image))), width: 1200, height: 630, alt: cardTitle, type: 'image/jpeg' }
 
   return {
     metadataBase: new URL(serverUrl),
@@ -70,13 +72,13 @@ export function createMetadata({
       siteName,
       locale: 'nl_NL',
       type: 'website',
-      images: [{ url: imageUrl }]
+      images: [card]
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description,
-      images: [imageUrl]
+      images: [card]
     }
   }
 }
