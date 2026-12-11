@@ -22,7 +22,7 @@ export default async function HomePage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(createHomePageSchema()) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(createHomePageSchema(treatments)) }}
       />
       <HomePreview page={page} treatments={treatments} workshops={workshops} />
     </>

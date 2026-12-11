@@ -119,7 +119,7 @@ export function createBusinessSchema(settings: SiteSettings) {
   }
 }
 
-export function createHomePageSchema() {
+export function createHomePageSchema(treatments: { slug: string; title: string }[] = []) {
   return {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
@@ -140,18 +140,12 @@ export function createHomePageSchema() {
           url: `${serverUrl}/`,
           name: 'Holistische therapie in Schoonoord'
         },
-        {
+        ...treatments.map((treatment, index) => ({
           '@type': 'ListItem',
-          position: 2,
-          url: `${serverUrl}/transheling`,
-          name: 'Transheling in Drenthe'
-        },
-        {
-          '@type': 'ListItem',
-          position: 3,
-          url: `${serverUrl}/opstelling`,
-          name: 'Systeemopstelling in Drenthe'
-        }
+          position: index + 2,
+          url: `${serverUrl}/${treatment.slug}`,
+          name: treatment.title
+        }))
       ]
     }
   }

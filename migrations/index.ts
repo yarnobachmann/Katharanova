@@ -23,6 +23,7 @@ import * as migration_20260707_100000_add_seo_landing_pages from './20260707_100
 import * as migration_20260707_120000_remove_seo_landing_pages from './20260707_120000_remove_seo_landing_pages';
 import * as migration_20260730_120000_add_workshop_date_label from './20260730_120000_add_workshop_date_label';
 import * as migration_20261130_010000_contact_choices_location_drafts from './20261130_010000_contact_choices_location_drafts';
+import * as migration_20261211_130000_add_reset_password_requested_at from './20261211_130000_add_reset_password_requested_at';
 
 export const migrations = [
   {
@@ -149,5 +150,10 @@ export const migrations = [
     up: migration_20261204_150000_add_blog_blocks.up,
     down: migration_20261204_150000_add_blog_blocks.down,
     name: '20261204_150000_add_blog_blocks',
+  },
+  {
+    up: migration_20261211_130000_add_reset_password_requested_at.up,
+    down: migration_20261211_130000_add_reset_password_requested_at.down,
+    name: '20261211_130000_add_reset_password_requested_at',
   },
 ];

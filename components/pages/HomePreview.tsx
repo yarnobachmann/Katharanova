@@ -42,7 +42,7 @@ export function HomeView({ page, treatments, workshops, slot }: { page: any; tre
             <p className="lead"><T k="hero.intro" v={page.hero.intro} /></p>
             <div className="hero-actions">
               <Button href="/contact" size="lg"><T k="texts.heroPrimary" v={page.texts?.heroPrimary || 'Plan een afspraak'} /></Button>
-              <Button href="/transheling" variant="secondary" size="lg"><T k="texts.heroSecondary" v={page.texts?.heroSecondary || 'Ontdek de behandelingen'} /></Button>
+              <Button href={treatments[0] ? `/${treatments[0].slug}` : '/contact'} variant="secondary" size="lg"><T k="texts.heroSecondary" v={page.texts?.heroSecondary || 'Ontdek de behandelingen'} /></Button>
             </div>
             <div className="hero-meta">
               {metaItems.map((item: any, index: number) => {
