@@ -19,6 +19,8 @@ export function ContactPreview({ page: initialPage, slot }: { page: any; slot?: 
     normalize: normalizeContactPage
   })
 
+  const whatsapp = whatsappLink(page.contactCards.find((card: any) => card?.icon === 'phone')?.value)
+
   return (
     <main>
       <PageHero {...page.hero} />
@@ -34,6 +36,11 @@ export function ContactPreview({ page: initialPage, slot }: { page: any; slot?: 
                 return <div key={index}><Icon /><span><small><T k={`contactCards.${index}.label`} v={card.label} /></small><strong><T k={`contactCards.${index}.value`} v={card.value} /></strong></span></div>
               })}
             </div>
+            {whatsapp ? (
+              <a className="btn btn-secondary btn-md" href={whatsapp} target="_blank" rel="noopener noreferrer">
+                <Icons.MessageCircle size={18} /> <T k="texts.whatsapp" v={page.texts?.whatsapp || 'Stuur een WhatsApp'} />
+              </a>
+            ) : null}
             <ImageFrame src={page.image} alt="Zonnig bospad" ratio="16 / 10" tone="sage" />
             <PickImage k="image" />
             <Card tone="sage">
@@ -46,6 +53,12 @@ export function ContactPreview({ page: initialPage, slot }: { page: any; slot?: 
       {slot ?? <PageBlocks blocks={(page as any).layout} />}
     </main>
   )
+}
+
+// A Dutch mobile number from the phone card becomes a chat link; anything else gives no button.
+function whatsappLink(phone?: string) {
+  const digits = (phone || '').replace(/\D/g, '').replace(/^(00)?310?/, '31').replace(/^0/, '31')
+  return /^316\d{8}$/.test(digits) ? `https://wa.me/${digits}?text=${encodeURIComponent('Hallo Renate, ik heb een vraag.')}` : ''
 }
 
 function toIconName(name?: string) {
