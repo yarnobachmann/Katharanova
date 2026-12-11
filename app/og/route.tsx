@@ -18,12 +18,15 @@ async function readPhoto(source: string) {
   try {
     const pathname = decodeURIComponent(new URL(source, 'http://local').pathname)
     if (!pathname.startsWith('/api/media/file/')) return null
-    const photo = await sharp(path.join(root, 'media', path.basename(pathname)))
+    // The PNG uploads are graphics with words in them: show those whole. Photos fill the side.
+    const whole = pathname.toLowerCase().endsWith('.png')
+    const { data, info } = await sharp(path.join(root, 'media', path.basename(pathname)))
       .rotate()
-      .resize(560, 630, { fit: 'cover', position: 'attention' })
+      .resize(whole ? 500 : 560, whole ? 540 : 630, { fit: whole ? 'inside' : 'cover', position: 'attention' })
+      .flatten({ background: cream })
       .jpeg({ quality: 90 })
-      .toBuffer()
-    return `data:image/jpeg;base64,${photo.toString('base64')}`
+      .toBuffer({ resolveWithObject: true })
+    return { src: `data:image/jpeg;base64,${data.toString('base64')}`, whole, width: info.width, height: info.height }
   } catch {
     return null
   }
@@ -48,8 +51,8 @@ export async function GET(request: Request) {
   const card = new ImageResponse(
     (
       <div style={{ width: '100%', height: '100%', display: 'flex', position: 'relative', background: cream, fontFamily: 'Mulish' }}>
-        {photo ? <img src={photo} width={560} height={630} style={{ position: 'absolute', top: 0, right: 0 }} /> : null}
-        {photo ? <div style={{ position: 'absolute', top: 0, left: 640, width: 220, height: 630, display: 'flex', backgroundImage: `linear-gradient(90deg, ${cream} 0%, rgba(248,241,229,0) 100%)` }} /> : null}
+        {photo ? <img src={photo.src} width={photo.width} height={photo.height} style={{ position: 'absolute', top: Math.round((630 - photo.height) / 2), right: photo.whole ? 48 : 0, borderRadius: photo.whole ? 24 : 0 }} /> : null}
+        {photo && !photo.whole ? <div style={{ position: 'absolute', top: 0, left: 640, width: 220, height: 630, display: 'flex', backgroundImage: `linear-gradient(90deg, ${cream} 0%, rgba(248,241,229,0) 100%)` }} /> : null}
         <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', alignItems: align, width: photo ? 700 : 1200, height: 630, padding: '56px 64px' }}>
           <div style={{ display: 'flex', alignItems: 'center' }}>
             <img src={logo} width={104} height={104} />
