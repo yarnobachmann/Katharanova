@@ -1,3 +1,4 @@
+import { bold, plain } from '@/lib/bold'
 import { CalendarHeart, Clock, MapPin, Tag, Users } from 'lucide-react'
 import Link from 'next/link'
 
@@ -9,20 +10,20 @@ import type { Workshop } from '@/lib/types'
 
 export function WorkshopCard({ workshop }: { workshop: Workshop }) {
   return (
-    <Link href={`/workshops/${workshop.slug}`} className="workshop-card-link" aria-label={`Bekijk workshop ${workshop.title}`}>
+    <Link href={`/workshops/${workshop.slug}`} className="workshop-card-link" aria-label={plain(`Bekijk workshop ${workshop.title}`)}>
       <Card as="article" tone={workshop.tone} interactive className="workshop-card">
         <ImageFrame src={workshop.image} alt={workshop.title} ratio="16 / 9" tone={workshop.tone === 'cream' ? 'sand' : workshop.tone} />
         <div className="card-row">
-          <Badge tone="gold">{workshopDateLabel(workshop.date, workshop.dateLabel || 'Op aanvraag')}</Badge>
+          <Badge tone="gold">{bold(workshopDateLabel(workshop.date, workshop.dateLabel || 'Op aanvraag'))}</Badge>
           <CalendarHeart size={22} />
         </div>
-        <h3>{workshop.title}</h3>
-        <p>{workshop.excerpt}</p>
+        <h3>{bold(workshop.title)}</h3>
+        <p>{bold(workshop.excerpt)}</p>
         <dl className="workshop-meta">
-          <div><MapPin size={15} /><dt>Locatie</dt><dd>{workshop.location}</dd></div>
-          <div><Clock size={15} /><dt>Duur</dt><dd>{workshop.durationLabel}</dd></div>
-          <div><Users size={15} /><dt>Plekken</dt><dd>{workshop.spotsLabel}</dd></div>
-          <div><Tag size={15} /><dt>Prijs</dt><dd>{workshop.price}</dd></div>
+          <div><MapPin size={15} /><dt>Locatie</dt><dd>{bold(workshop.location)}</dd></div>
+          <div><Clock size={15} /><dt>Duur</dt><dd>{bold(workshop.durationLabel)}</dd></div>
+          <div><Users size={15} /><dt>Plekken</dt><dd>{bold(workshop.spotsLabel)}</dd></div>
+          <div><Tag size={15} /><dt>Prijs</dt><dd>{bold(workshop.price)}</dd></div>
         </dl>
         <span className="btn btn-primary btn-sm btn-full workshop-card-cta">Meer info</span>
       </Card>

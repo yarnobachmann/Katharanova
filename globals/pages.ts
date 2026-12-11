@@ -34,12 +34,13 @@ const ctaFields = [
   { name: 'secondaryHref', label: 'Secundaire knoplink', type: 'text' as const }
 ]
 
-const publicEditable = { read: () => true, update: admins }
+// Visitors get the published page only. Without this, adding ?draft=true to the API shows unpublished concepts.
+const publicEditable = { read: publishedOrAdmin, readVersions: admins, update: admins }
 
 const uniqueGlobalImages = (global: string, fieldLabel: string, paths: string[]) => ({
   beforeChange: [
-    async ({ data, req }: any) => {
-      await ensureUniqueMediaValue({ data, fieldLabel, global, paths, req })
+    async ({ data, originalDoc, req }: any) => {
+      await ensureUniqueMediaValue({ data, fieldLabel, global, originalDoc, paths, req })
       return data
     }
   ]
@@ -151,7 +152,7 @@ export const LocationPage: GlobalConfig = {
   slug: 'location-page',
   label: 'Locatie pagina',
   admin: { group: 'Pagina content', livePreview: {}, preview: previewForGlobal('location-page') },
-  access: { ...publicEditable, read: publishedOrAdmin, readVersions: admins },
+  access: publicEditable,
   versions: globalVersions,
   hooks: uniqueGlobalImages('location-page', 'de locatie pagina', ['hero.image', 'carouselItems.image']),
   fields: [

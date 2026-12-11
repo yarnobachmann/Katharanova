@@ -34,7 +34,7 @@ export const Treatments: CollectionConfig = {
   hooks: {
     beforeChange: [
       async ({ data, originalDoc, req }) => {
-        await ensureUniqueMediaValue({ collection: 'treatments', data, fieldLabel: 'deze behandelpagina', id: originalDoc?.id, paths: ['mainImage'], req })
+        await ensureUniqueMediaValue({ collection: 'treatments', data, fieldLabel: 'deze behandelpagina', id: originalDoc?.id, originalDoc, paths: ['mainImage'], req })
         return data
       }
     ]

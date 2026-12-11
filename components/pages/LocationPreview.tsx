@@ -1,5 +1,6 @@
 'use client'
 
+import { plain } from '@/lib/bold'
 import { PageBlocks } from '@/components/blocks/PageBlocks'
 import { ChevronLeft, ChevronRight, MapPin } from 'lucide-react'
 import { useRef, useState } from 'react'
@@ -98,7 +99,7 @@ function LocationCarousel({ items, title }: { items: any[]; title: string }) {
               <figure className="location-slide" key={`${src}-${index}`}>
                 <img
                   src={src}
-                  alt={item.caption || `${title} afbeelding ${index + 1}`}
+                  alt={plain(item.caption || `${title} afbeelding ${index + 1}`)}
                   loading={index === 0 ? 'eager' : 'lazy'}
                   style={objectPosition ? { objectPosition } : undefined}
                 />

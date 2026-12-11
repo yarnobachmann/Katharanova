@@ -1,3 +1,4 @@
+import { plain } from '@/lib/bold'
 import Image from 'next/image'
 
 import type { MediaSource } from '@/lib/types'
@@ -40,7 +41,7 @@ export function ImageFrame({
       {resolvedSrc ? (
         <Image
           src={resolvedSrc}
-          alt={alt}
+          alt={plain(alt || '')}
           fill
           sizes="(max-width: 768px) 100vw, 50vw"
           priority={priority}

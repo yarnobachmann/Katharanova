@@ -1,5 +1,6 @@
 'use client'
 
+import { bold, plain } from '@/lib/bold'
 import { PageBlocks } from '@/components/blocks/PageBlocks'
 import { X } from 'lucide-react'
 import { useContext, useEffect, useState } from 'react'
@@ -50,7 +51,7 @@ export function GalleryPreview({ page: initialPage, slot }: { page: any; slot?: 
                   <button type="button" className="gallery-image-button" onClick={() => { if (!editing) setActiveIndex(index) }}>
                     <ImageFrame
                       src={item.image}
-                      alt={item.caption || page.hero.title || 'Kathara Nova sfeerbeeld'}
+                      alt={plain(item.caption || page.hero.title || 'Kathara Nova sfeerbeeld')}
                       ratio={index % 3 === 1 ? '1 / 1' : '4 / 3'}
                       tone={index % 3 === 0 ? 'clay' : index % 3 === 1 ? 'sand' : 'sage'}
                     />
@@ -63,7 +64,7 @@ export function GalleryPreview({ page: initialPage, slot }: { page: any; slot?: 
                         <button type="button" className="kn-pick" onClick={(event) => { event.stopPropagation(); editing.remove('galleryPhotos', item.at) }}>Verwijderen</button>
                       </div>
                     </>
-                  ) : item.caption ? <figcaption>{item.caption}</figcaption> : null}
+                  ) : item.caption ? <figcaption>{bold(item.caption)}</figcaption> : null}
                 </figure>
               ))}
               {editing ? <button type="button" className="kn-photo-add" onClick={(event) => { event.stopPropagation(); editing.pickImage('galleryPhotos.new.image') }}>+ Foto toevoegen</button> : null}
@@ -73,17 +74,17 @@ export function GalleryPreview({ page: initialPage, slot }: { page: any; slot?: 
       ) : null}
       {slot ?? <PageBlocks blocks={(page as any).layout} />}
       {activeItem ? (
-        <div className="gallery-lightbox" role="dialog" aria-modal="true" aria-label={activeItem.caption || page.hero.title || 'Vergrote foto'} onClick={() => setActiveIndex(null)}>
+        <div className="gallery-lightbox" role="dialog" aria-modal="true" aria-label={plain(activeItem.caption || page.hero.title || 'Vergrote foto')} onClick={() => setActiveIndex(null)}>
           <button type="button" className="gallery-lightbox-close" aria-label="Sluiten" onClick={() => setActiveIndex(null)}>
             <X size={24} />
           </button>
           <figure className="gallery-lightbox-inner" onClick={(event) => event.stopPropagation()}>
             <img
               src={imageSrc(activeItem.image)}
-              alt={activeItem.caption || page.hero.title || 'Kathara Nova sfeerbeeld'}
+              alt={plain(activeItem.caption || page.hero.title || 'Kathara Nova sfeerbeeld')}
               style={imageObjectPosition(activeItem.image) ? { objectPosition: imageObjectPosition(activeItem.image) } : undefined}
             />
-            {activeItem.caption ? <figcaption>{activeItem.caption}</figcaption> : null}
+            {activeItem.caption ? <figcaption>{bold(activeItem.caption)}</figcaption> : null}
           </figure>
         </div>
       ) : null}

@@ -1,3 +1,4 @@
+import { bold } from '@/lib/bold'
 import { Calendar, Clock } from 'lucide-react'
 import Link from 'next/link'
 
@@ -15,8 +16,8 @@ export function BlogCard({ post, featured = false }: { post: BlogPost; featured?
           <ImageFrame src={post.image} alt={post.title} ratio="auto" tone={post.tone === 'cream' ? 'sand' : post.tone} />
           <div>
             <div className="card-row-start"><Badge tone="gold">{post.category}</Badge><span>Uitgelicht</span></div>
-            <h2>{post.title}</h2>
-            <p>{post.excerpt}</p>
+            <h2>{bold(post.title)}</h2>
+            <p>{bold(post.excerpt)}</p>
             <Meta post={post} />
           </div>
         </Card>
@@ -30,8 +31,8 @@ export function BlogCard({ post, featured = false }: { post: BlogPost; featured?
         <ImageFrame src={post.image} alt={post.title} ratio="16 / 10" tone={post.tone === 'cream' ? 'sand' : post.tone} />
         <div className="blog-card-body">
           <Badge tone="gold">{post.category}</Badge>
-          <h3>{post.title}</h3>
-          <p>{post.excerpt}</p>
+          <h3>{bold(post.title)}</h3>
+          <p>{bold(post.excerpt)}</p>
           <Meta post={post} />
         </div>
       </Card>
@@ -43,7 +44,7 @@ export function Meta({ post, readTime }: { post: BlogPost; readTime?: React.Reac
   return (
     <div className="meta-row">
       <span><Calendar size={15} />{formatDate(post.publishedAt)}</span>
-      <span><Clock size={15} />{readTime ?? post.readTime} lezen</span>
+      <span><Clock size={15} />{readTime ?? bold(post.readTime)} lezen</span>
     </div>
   )
 }

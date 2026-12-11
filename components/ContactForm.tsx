@@ -1,5 +1,6 @@
 'use client'
 
+import { plain } from '@/lib/bold'
 import { Check, ChevronDown } from 'lucide-react'
 import { useContext, useMemo, useState, useTransition } from 'react'
 
@@ -95,7 +96,7 @@ export function ContactForm({
           <span className="select-wrap">
             <select name="redenVoorContact" defaultValue="">
               <option value="" disabled>Maak een keuze...</option>
-              {contactReasons.map((reason) => <option key={reason} value={reason}>{reason}</option>)}
+              {contactReasons.map((reason) => <option key={reason} value={reason}>{plain(reason)}</option>)}
             </select>
             <ChevronDown size={18} />
           </span>

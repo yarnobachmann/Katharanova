@@ -1,4 +1,4 @@
-import type { Payload } from 'payload'
+import { APIError, type Payload } from 'payload'
 
 type MediaUsage = {
   collection?: string
@@ -120,6 +120,7 @@ export async function ensureUniqueMediaValue({
   fieldLabel,
   global,
   id,
+  originalDoc,
   paths,
   req
 }: {
@@ -128,15 +129,21 @@ export async function ensureUniqueMediaValue({
   fieldLabel: string
   global?: string
   id?: number | string
+  originalDoc?: Record<string, any>
   paths: string[]
   req: { payload: Payload }
 }) {
-  const mediaIds = Array.from(new Set(paths.flatMap((path) => valuesAtPath(data, path).map(mediaIdFromValue).filter(isMediaId))))
+  const idsIn = (doc: unknown) => paths.flatMap((path) => valuesAtPath(doc, path).map(mediaIdFromValue).filter(isMediaId))
+  // Only newly chosen pictures are checked. One the page already has may since have been used elsewhere,
+  // and that must not stop the page from being saved.
+  const kept = new Set(idsIn(originalDoc).map(String))
+  const mediaIds = Array.from(new Set(idsIn(data))).filter((mediaId) => !kept.has(String(mediaId)))
 
   for (const mediaId of mediaIds) {
     const usages = await findMediaUsages(req.payload, mediaId, { collection, global, id })
     if (mediaUsageCount(usages) > 0) {
-      throw new Error(`Deze afbeelding wordt al ergens anders gebruikt. Upload of kies een unieke afbeelding voor ${fieldLabel}.`)
+      // A public APIError, so the admin shows this message and not "Something went wrong".
+      throw new APIError(`Deze afbeelding wordt al ergens anders gebruikt. Upload of kies een unieke afbeelding voor ${fieldLabel}.`, 400, undefined, true)
     }
   }
 }

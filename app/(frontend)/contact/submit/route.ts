@@ -9,6 +9,8 @@ export const runtime = 'nodejs'
 const rateLimitWindowMs = 10 * 60 * 1000
 const rateLimitMax = 5
 const emailRateLimitMax = 3
+// All visitors together, in case someone fakes their address.
+const totalSendMax = 30
 const duplicateWindowMs = 30 * 60 * 1000
 const minimumSubmitTimeMs = 2500
 const maximumSubmitTimeMs = 2 * 60 * 60 * 1000
@@ -42,7 +44,9 @@ const isValidPhone = (value: string) => {
   return digits.length >= 10 && digits.length <= 15
 }
 
+// Cloudflare sets cf-connecting-ip itself; the other headers can be made up by the sender.
 const getClientKey = (request: Request) =>
+  request.headers.get('cf-connecting-ip') ||
   request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
   request.headers.get('x-real-ip') ||
   'unknown'
@@ -175,6 +179,10 @@ export async function POST(request: Request) {
 
     if (isSuspiciousMessage(message) || isDuplicateSubmission(email, message)) {
       return NextResponse.json({ ok: true })
+    }
+
+    if (isRateLimited('all', totalSendMax)) {
+      return NextResponse.json({ error: 'Versturen is tijdelijk niet mogelijk. Probeer het later opnieuw.' }, { status: 429 })
     }
 
     const escapedName = escapeHtml(name)

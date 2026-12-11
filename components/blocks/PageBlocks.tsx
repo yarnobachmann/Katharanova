@@ -1,3 +1,4 @@
+import { bold } from '@/lib/bold'
 import type { ReactNode } from 'react'
 
 import { RichTextRenderer } from '@/components/cms/RichTextRenderer'
@@ -15,7 +16,7 @@ function Picture({ value }: { value: any }) {
 
 /** One block, drawn the same on the site and in the editor. `text` replaces the stored text while typing. */
 export function Block({ block, text }: { block: any; text?: ReactNode }) {
-  const heading = block.heading ? <h2>{block.heading}</h2> : null
+  const heading = block.heading ? <h2>{bold(block.heading)}</h2> : null
   const body = <div className="kn-block-text">{text ?? <RichTextRenderer content={block.body} />}</div>
 
   switch (block.blockType) {
@@ -26,7 +27,7 @@ export function Block({ block, text }: { block: any; text?: ReactNode }) {
         <figure className="container kn-block-image">
           {heading}
           <Picture value={block.image} />
-          {block.caption ? <figcaption>{block.caption}</figcaption> : null}
+          {block.caption ? <figcaption>{bold(block.caption)}</figcaption> : null}
         </figure>
       )
     case 'gallery':
@@ -46,12 +47,12 @@ export function Block({ block, text }: { block: any; text?: ReactNode }) {
         </div>
       )
     case 'quote':
-      return block.quote ? <blockquote className="container-text kn-block-quote"><p>&ldquo;{block.quote}&rdquo;</p></blockquote> : null
+      return block.quote ? <blockquote className="container-text kn-block-quote"><p>&ldquo;{bold(block.quote)}&rdquo;</p></blockquote> : null
     case 'button':
       return (
         <div className="container-text kn-block-button">
           {heading}
-          {block.label && block.href ? <Button href={safeHref(block.href)} size="lg">{block.label}</Button> : null}
+          {block.label && block.href ? <Button href={safeHref(block.href)} size="lg">{bold(block.label)}</Button> : null}
         </div>
       )
     default:

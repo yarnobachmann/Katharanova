@@ -4,9 +4,11 @@
  * Click-to-edit parts. On the public site they print the value and nothing else;
  * inside the page editor the same spot can be typed in or clicked.
  */
-import { createContext, useContext, useEffect, useRef } from 'react'
+import { createContext, useContext, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 
 import { RichTextRenderer } from '@/components/cms/RichTextRenderer'
+import { bold, boldHtml, readBold } from '@/lib/bold'
 import { lexicalToHtml } from '@/lib/editor/richtext'
 
 export type Editing = {
@@ -30,29 +32,70 @@ const keep = {
 /** An own tag, so the site's styles for spans never apply to the typing spot. */
 const Spot = 'kn-t' as unknown as 'span'
 
+/** Where the bold button stands: just above the text being typed in. */
+function useBoldButton(ref: React.RefObject<HTMLElement | null>) {
+  const [at, setAt] = useState<{ top: number; left: number }>()
+  const show = () => {
+    const element = ref.current!
+    const box = element.getBoundingClientRect()
+    const view = element.ownerDocument.defaultView!
+    setAt({ top: Math.max(0, box.top + view.scrollY - 46), left: box.left + view.scrollX })
+  }
+  const button = at && ref.current ? createPortal(
+    <button
+      type="button"
+      className="kn-bold"
+      style={at}
+      title="Selecteer woorden en klik, of druk Ctrl+B"
+      {...keep}
+      // Keeps the selection in the text.
+      onMouseDown={(event) => event.preventDefault()}
+      onClick={(event) => { event.preventDefault(); event.stopPropagation(); ref.current!.ownerDocument.execCommand('bold') }}
+    >
+      <b>B</b> Vet
+    </button>,
+    ref.current.ownerDocument.body
+  ) : null
+  return { show, hide: () => setAt(undefined), button }
+}
+
 /** The text is put in by hand, so React never moves the cursor while someone types. */
 function TypingSpot({ value, onDone }: { value: string; onDone: (value: string) => void }) {
   const ref = useRef<HTMLSpanElement>(null)
   useEffect(() => {
     const element = ref.current
-    if (element && element !== element.ownerDocument.activeElement && element.innerText !== value) element.innerText = value
+    if (element && element !== element.ownerDocument.activeElement && readBold(element) !== value) element.innerHTML = boldHtml(value)
   }, [value])
+  const { show, hide, button } = useBoldButton(ref)
+  const type = (command: string, text?: string) => ref.current!.ownerDocument.execCommand(command, false, text)
   return (
-    <Spot
-      {...keep}
-      ref={ref}
-      className="kn-type"
-      contentEditable="plaintext-only"
-      suppressContentEditableWarning
-      data-placeholder="Typ hier"
-      onBlur={(event) => { const next = event.currentTarget.innerText.trim(); if (next !== value) onDone(next) }}
-    />
+    <>
+      <Spot
+        {...keep}
+        ref={ref}
+        className="kn-type"
+        contentEditable
+        suppressContentEditableWarning
+        data-placeholder="Typ hier"
+        // Only words, line breaks and bold: no other formatting can get in.
+        onKeyDown={(event) => {
+          event.stopPropagation()
+          if (event.key === 'Enter') { event.preventDefault(); type('insertLineBreak') }
+          if ((event.ctrlKey || event.metaKey) && ['i', 'u'].includes(event.key.toLowerCase())) event.preventDefault()
+        }}
+        onPaste={(event) => { event.preventDefault(); type('insertText', event.clipboardData.getData('text/plain')) }}
+        onDrop={(event) => event.preventDefault()}
+        onFocus={show}
+        onBlur={(event) => { hide(); const next = readBold(event.currentTarget).trim(); if (next !== value) onDone(next) }}
+      />
+      {button}
+    </>
   )
 }
 
 export function T({ k, v }: { k: string; v?: string | null }) {
   const editing = useContext(EditContext)
-  if (!editing) return <>{v}</>
+  if (!editing) return <>{bold(v)}</>
   return <TypingSpot value={v || ''} onDone={(next) => editing.set(k, next)} />
 }
 
@@ -63,15 +106,20 @@ function RichSpot({ value, onDone }: { value: any; onDone: (html: string) => voi
     const element = ref.current
     if (element && !element.contains(element.ownerDocument.activeElement) && element !== element.ownerDocument.activeElement) element.innerHTML = html
   }, [html])
+  const { show, hide, button } = useBoldButton(ref)
   return (
-    <div
-      {...keep}
-      ref={ref}
-      className="kn-type kn-type-rich"
-      contentEditable
-      suppressContentEditableWarning
-      onBlur={(event) => { if (event.currentTarget.innerHTML !== html) onDone(event.currentTarget.innerHTML) }}
-    />
+    <>
+      <div
+        {...keep}
+        ref={ref}
+        className="kn-type kn-type-rich"
+        contentEditable
+        suppressContentEditableWarning
+        onFocus={show}
+        onBlur={(event) => { hide(); if (event.currentTarget.innerHTML !== html) onDone(event.currentTarget.innerHTML) }}
+      />
+      {button}
+    </>
   )
 }
 

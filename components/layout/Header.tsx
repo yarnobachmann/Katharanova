@@ -1,5 +1,6 @@
 'use client'
 
+import { plain } from '@/lib/bold'
 import { ChevronDown, Menu, X } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
@@ -85,7 +86,7 @@ export function Header({ settings, navigation }: { settings: SiteSettings; navig
       </div>
       <div className={`mobile-menu ${open ? 'mobile-menu-open' : ''}`}>
         {primaryItems.map((item) => (
-          <Link key={item.href} href={safeHref(item.href)} className={pathname === item.href ? 'active' : ''}>{item.label}</Link>
+          <Link key={item.href} href={safeHref(item.href)} className={pathname === item.href ? 'active' : ''}>{plain(item.label)}</Link>
         ))}
         <MobileDropdown
           id="treatments"
@@ -145,7 +146,7 @@ function MobileDropdown({
       </button>
       <div className="mobile-dropdown-panel">
         {items.map((item) => (
-          <Link key={item.href} href={safeHref(item.href)} className={pathname === item.href ? 'active' : ''}>{item.label}</Link>
+          <Link key={item.href} href={safeHref(item.href)} className={pathname === item.href ? 'active' : ''}>{plain(item.label)}</Link>
         ))}
       </div>
     </div>
@@ -190,7 +191,7 @@ function NavDropdown({
         if (!event.currentTarget.parentElement?.contains(event.relatedTarget)) setOpen(null)
       }}>
         {items.map((item) => (
-          <Link key={item.href} href={safeHref(item.href)} className={pathname === item.href ? 'active' : ''}>{item.label}</Link>
+          <Link key={item.href} href={safeHref(item.href)} className={pathname === item.href ? 'active' : ''}>{plain(item.label)}</Link>
         ))}
       </div>
     </div>

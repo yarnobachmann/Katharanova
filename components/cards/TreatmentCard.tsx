@@ -1,3 +1,4 @@
+import { bold, plain } from '@/lib/bold'
 import * as Icons from 'lucide-react'
 
 import { Badge } from '@/components/ui/Badge'
@@ -9,9 +10,9 @@ export function TreatmentCard({ treatment }: { treatment: Treatment }) {
   return (
     <Card as="article" tone={treatment.tone} interactive className="treatment-card">
       <span className="card-icon"><Icon size={26} strokeWidth={1.5} /></span>
-      <Badge tone="gold">{treatment.eyebrow.split('·').pop()?.trim() || treatment.navLabel}</Badge>
-      <h3>{treatment.title}</h3>
-      <p>{treatment.summary}</p>
+      <Badge tone="gold">{plain(treatment.eyebrow).split('·').pop()?.trim() || plain(treatment.navLabel)}</Badge>
+      <h3>{bold(treatment.title)}</h3>
+      <p>{bold(treatment.summary)}</p>
       <a href={`/${treatment.slug}`}>Lees meer <Icons.ArrowRight size={16} /></a>
     </Card>
   )

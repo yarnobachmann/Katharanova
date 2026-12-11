@@ -24,7 +24,7 @@ export const Workshops: CollectionConfig = {
   hooks: {
     beforeChange: [
       async ({ data, originalDoc, req }) => {
-        await ensureUniqueMediaValue({ collection: 'workshops', data, fieldLabel: 'deze workshop', id: originalDoc?.id, paths: ['image'], req })
+        await ensureUniqueMediaValue({ collection: 'workshops', data, fieldLabel: 'deze workshop', id: originalDoc?.id, originalDoc, paths: ['image'], req })
         return data
       }
     ]

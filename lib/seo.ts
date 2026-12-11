@@ -1,3 +1,4 @@
+import { plain } from './bold'
 import type { Metadata } from 'next'
 
 import { serverUrl } from './env'
@@ -28,6 +29,8 @@ export function createMetadata({
   path = '/',
   title = defaultTitle
 }: MetadataInput = {}): Metadata {
+  title = plain(title)
+  description = plain(description)
   const canonical = absoluteUrl(path)
   const imageUrl = absoluteUrl(mediaSourceUrl(image))
 
@@ -155,5 +158,5 @@ export function createHomePageSchema() {
 }
 
 export function serializeJsonLd(value: unknown) {
-  return JSON.stringify(value).replace(/</g, '\\u003c')
+  return JSON.stringify(value, (_, entry) => (typeof entry === 'string' ? plain(entry) : entry)).replace(/</g, '\\u003c')
 }

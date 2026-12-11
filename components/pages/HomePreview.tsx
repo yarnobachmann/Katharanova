@@ -1,5 +1,6 @@
 'use client'
 
+import { bold } from '@/lib/bold'
 import { ArrowRight, CalendarHeart, Check, Clock, Heart, MapPin, Sparkles, Tag, Users } from 'lucide-react'
 
 import { PageBlocks } from '@/components/blocks/PageBlocks'
@@ -113,16 +114,16 @@ export function HomeView({ page, treatments, workshops, slot }: { page: any; tre
             {[...workshops].sort((a, b) => Number(b.featured) - Number(a.featured)).slice(0, 2).map((workshop) => (
               <Card key={workshop.slug} as="article" tone={workshop.tone} interactive className="mini-workshop">
                 <div className="mini-workshop-top">
-                  <strong>{shortWorkshopDateLabel(workshop.date, workshop.dateLabel || 'Op aanvraag')}</strong>
+                  <strong>{bold(shortWorkshopDateLabel(workshop.date, workshop.dateLabel || 'Op aanvraag'))}</strong>
                   <CalendarHeart size={22} />
                 </div>
-                <h3>{workshop.title}</h3>
-                <p>{workshop.excerpt}</p>
+                <h3>{bold(workshop.title)}</h3>
+                <p>{bold(workshop.excerpt)}</p>
                 <div className="mini-workshop-meta">
-                  <span><MapPin size={15} />{workshop.location}</span>
-                  <span><Clock size={15} />{workshop.durationLabel}</span>
-                  <span><Users size={15} />{workshop.spotsLabel}</span>
-                  <span><Tag size={15} />{workshop.price}</span>
+                  <span><MapPin size={15} />{bold(workshop.location)}</span>
+                  <span><Clock size={15} />{bold(workshop.durationLabel)}</span>
+                  <span><Users size={15} />{bold(workshop.spotsLabel)}</span>
+                  <span><Tag size={15} />{bold(workshop.price)}</span>
                 </div>
                 <Button href="/contact" variant="secondary" size="sm" iconRight={<ArrowRight size={15} />}>Aanmelden</Button>
               </Card>

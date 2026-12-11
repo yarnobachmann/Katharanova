@@ -197,3 +197,6 @@ button, input, textarea, select { font: inherit; }
     transition-duration: 0.001ms !important;
   }
 }
+
+/* Bold words in plain texts. They stay part of the sentence, whatever a card does with its own <strong>. */
+kn-t strong.kn-b, kn-t.kn-type strong, kn-t.kn-type b { display: inline; font: inherit; font-weight: 700; color: inherit; letter-spacing: inherit; }

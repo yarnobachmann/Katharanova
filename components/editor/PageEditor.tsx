@@ -29,7 +29,7 @@ import './editor.css'
 
 const usePuck = createUsePuck()
 const heading = { type: 'text' as const, label: 'Titel (optioneel)', contentEditable: true, placeholder: 'Titel' }
-const body = { type: 'richtext' as const, label: 'Tekst', contentEditable: true, options: { codeBlock: false as const, horizontalRule: false as const, textAlign: false as const } }
+const body = { type: 'richtext' as const, label: 'Tekst', contentEditable: true, options: { codeBlock: false as const, textAlign: false as const } }
 
 /** A block as visitors see it; an empty one says what to do. */
 function Preview({ type, props }: { type: string; props: any }) {
@@ -84,7 +84,7 @@ function rootFields(fields: Field[], locked: string[]): Record<string, any> {
       case 'image': return mediaField(label)
       case 'rich': return locked.includes(key(field.name))
         ? { type: 'custom', label, render: () => <p><strong>{label}</strong><br />Deze tekst heeft opmaak die hier niet bewaard kan worden. Pas hem aan via Beheer.</p> }
-        : { type: 'richtext', label, options: { codeBlock: false, horizontalRule: false, textAlign: false } }
+        : { type: 'richtext', label, options: { codeBlock: false, textAlign: false } }
       case 'labels': return { type: 'array', label, getItemSummary: (row: any) => row.label || 'Punt', defaultItemProps: { label: '' }, arrayFields: { label: { type: 'text', label: 'Tekst' } } }
       case 'list': return {
         type: 'array', label, arrayFields: items(field),

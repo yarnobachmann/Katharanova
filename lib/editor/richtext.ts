@@ -12,7 +12,7 @@ const escape = (value: string) => value.replace(/&/g, '&amp;').replace(/</g, '&l
 export function editable(state: any): boolean {
   const ok = (node: any): boolean => {
     if (node.type === 'text') return !((node.format ?? 0) & ~31)
-    if (node.type === 'linebreak') return true
+    if (node.type === 'linebreak' || node.type === 'horizontalrule') return true
     if (!containers.includes(node.type)) return false
     // Alignment and indents have no place in the page editor either (list entries indent by nesting).
     if ((typeof node.format === 'string' && node.format) || (node.indent > 0 && node.type !== 'listitem')) return false
@@ -32,6 +32,7 @@ export function lexicalToHtml(state: any): string {
       return marks.reduce((html, [bit, tag]) => ((node.format ?? 0) & bit ? `<${tag}>${html}</${tag}>` : html), escape(node.text ?? ''))
     }
     if (node.type === 'linebreak') return '<br>'
+    if (node.type === 'horizontalrule') return '<hr>'
     const inner = (node.children ?? []).map(render).join('')
     switch (node.type) {
       case 'paragraph': return `<p>${inner}</p>`
@@ -94,6 +95,7 @@ export function htmlToLexical(html: string, Parser: typeof DOMParser = DOMParser
     const children = () => Array.from(node.childNodes).flatMap(child => inline(child, 0))
     if (tag === 'P') { flush(); blocks.push(paragraph(children())) }
     else if (/^H[1-6]$/.test(tag ?? '')) { flush(); blocks.push(element('heading', children(), { tag: tag.toLowerCase() })) }
+    else if (tag === 'HR') { flush(); blocks.push({ type: 'horizontalrule', version: 1 }) }
     else if (tag === 'UL' || tag === 'OL') { flush(); blocks.push(list(node as Element)) }
     else if (tag === 'BLOCKQUOTE') { flush(); blocks.push(element('quote', joined(Array.from(node.childNodes)))) }
     else loose.push(...inline(node, 0))
